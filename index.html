@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chandas-Bodhinī — Interactive Sanskrit Meter Tutor</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,400&display=swap');
+
+    :root {
+      --bg-parchment: #FAF6EE;
+      --bg-card: #FFFFFF;
+      --ink-primary: #1C1917;
+      --ink-muted: #57534E;
+      --accent-maroon: #7C2D12;
+      --accent-saffron: #D97706;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-parchment);
+      color: var(--ink-primary);
+    }
+
+    .font-serif-title {
+      font-family: 'Noto Serif', Georgia, serif;
+    }
+
+    .font-deva {
+      font-family: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', sans-serif;
+    }
+
+    .syllable-chip {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .syllable-chip.active-beat {
+      transform: translateY(-4px) scale(1.08);
+      box-shadow: 0 8px 18px -4px rgba(124, 45, 18, 0.35);
+      outline: 2px solid #7C2D12;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: #7C2D12;
+      color: #FFFFFF;
+      border-color: #7C2D12;
+    }
+
+    ::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6D3D1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-stone-900">
+
+  <!-- Top Header (Vagdhenu-inspired serene scholarly header) -->
+  <header class="border-b border-stone-200/80 bg-white/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-600 to-red-900 flex items-center justify-center text-white shadow-sm shrink-0">
+          <span class="font-deva text-lg font-bold">छ</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-serif-title text-lg sm:text-xl font-bold tracking-tight text-stone-900">Chandas-Bodhinī</h1>
+            <span class="font-deva text-xs sm:text-sm text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded-full font-medium">॥ छन्दोबोधिनी ॥</span>
+          </div>
+          <p class="text-xs text-stone-500 hidden sm:block">Learn Sanskrit meters (Vṛtta), Laghu–Guru prosody &amp; rhythmic scansion</p>
+        </div>
+      </div>
+
+      <!-- Audio Controls -->
+      <div class="flex items-center gap-2">
+        <button id="tanpuraToggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 transition" title="Toggle subtle Tanpura drone">
+          <i data-lucide="music" class="w-3.5 h-3.5 text-amber-700"></i>
+          <span id="tanpuraLabel">Tanpura: Off</span>
+        </button>
+        <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-100 text-xs text-stone-600">
+          <span>Tempo</span>
+          <input id="globalBpm" type="range" min="60" max="150" value="96" class="w-20 accent-amber-800" aria-label="Tempo BPM" />
+          <span id="globalBpmVal" class="font-mono w-7 text-right">96</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-5xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto" aria-label="Learning Modules">
+      <button type="button" data-tab="foundations" aria-selected="true" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
+        <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+        <span>1. Laghu–Guru &amp; Gaṇas</span>
+      </button>
+      <button type="button" data-tab="library" aria-selected="false" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
+        <i data-lucide="library" class="w-3.5 h-3.5"></i>
+        <span>2. Meter Library</span>
+      </button>
+      <button type="button" data-tab="lab" aria-selected="false" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
+        <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+        <span>3. Scansion &amp; Rhythm Lab</span>
+      </button>
+      <button type="button" data-tab="quiz" aria-selected="false" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
+        <i data-lucide="award" class="w-3.5 h-3.5"></i>
+        <span>4. Practice Quiz</span>
+      </button>
+      <button type="button" data-tab="drill" aria-selected="false" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
+        <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+        <span>5. Rhythm Drill (Loop)</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- ==================== TAB 1: FOUNDATIONS ==================== -->
+    <section id="tab-foundations" class="tab-panel space-y-6">
+      <!-- Intro Banner -->
+      <div class="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-7 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-2 max-w-2xl">
+            <p class="font-deva text-sm text-amber-800 font-medium">॥ छन्दः पादौ तु वेदस्य ॥ — Chandas is the rhythmic feet of speech</p>
+            <h2 class="font-serif-title text-2xl font-bold text-stone-900">How Sanskrit Meters Work</h2>
+            <p class="text-sm sm:text-base text-stone-600 leading-relaxed">
+              Unlike English stress-based meter, Sanskrit prosody (<em>Chandaḥśāstra</em>) measures <strong>syllable weight</strong>: every syllable is either <strong>Laghu</strong> (light, 1 beat / <em>mātrā</em>) or <strong>Guru</strong> (heavy, 2 beats). Grouping syllables into triplets forms the 8 <strong>Gaṇas</strong>, which give each <em>vṛtta</em> (meter) its unmistakable chant melody.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" onclick="switchTab('lab')" class="px-4 py-2 rounded-xl bg-amber-800 text-white text-sm font-medium hover:bg-amber-900 transition inline-flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>Try Live Scansion</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 0: What Is a Syllable (Akshara) -->
+      <div class="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div class="space-y-1.5 max-w-2xl">
+            <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-800">
+              <span>Step 0 · Start Here</span>
+              <span>·</span>
+              <span class="font-deva normal-case text-sm">अक्षरपरिचयः</span>
+            </div>
+            <h3 class="font-serif-title text-xl font-bold text-stone-900">What Is a Syllable (Akṣara / अक्षर)?</h3>
+            <p class="text-sm text-stone-600 leading-relaxed">
+              Before counting <em>Laghu</em> and <em>Guru</em>, you need to count <strong>syllables</strong>. In Sanskrit, <strong>1 vowel sound = 1 syllable</strong>. A consonant with a halant (<span class="font-deva font-semibold">क्, र्, म्</span>) has no vowel of its own, so it attaches to a neighboring vowel instead of creating a new syllable.
+            </p>
+          </div>
+          <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl px-3.5 py-2.5 text-xs text-amber-950 shrink-0 max-w-xs">
+            <strong>Sanskrit vs. Hindi Tip:</strong> Sanskrit pronounces the final <em>a</em> (<span class="font-deva font-semibold">अ</span>). So <span class="font-deva font-semibold">राम</span> (<em>rā-ma</em>) is <strong>2 syllables</strong>, whereas <span class="font-deva font-semibold">राम्</span> (with halant) is <strong>1 syllable</strong>.
+          </div>
+        </div>
+
+        <!-- Example Word Pills + Live Mini Splitter -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-7 space-y-2.5">
+            <div class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Tap an example to see how it splits into syllables:</div>
+            <div id="syllableExamplePills" class="flex flex-wrap gap-2"></div>
+            <div id="syllableExampleDisplay" class="rounded-xl border border-stone-200 bg-stone-50/70 p-4 space-y-2.5"></div>
+          </div>
+
+          <div class="lg:col-span-5 rounded-xl border border-stone-200 bg-stone-50/50 p-4 space-y-3">
+            <label for="syllableTestInput" class="block text-xs font-semibold text-stone-700 uppercase tracking-wider">Try Any Sanskrit Word</label>
+            <div class="flex gap-2">
+              <input id="syllableTestInput" type="text" value="नमस्ते" class="flex-1 min-w-0 rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-deva text-base text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-700" placeholder="Type Devanagari or IAST..." />
+              <button type="button" id="syllableTestPlayBtn" class="px-3 py-1.5 rounded-lg bg-amber-800 hover:bg-amber-900 text-white text-xs font-medium inline-flex items-center gap-1 shrink-0 transition">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                <span>Hear</span>
+              </button>
+            </div>
+            <div id="syllableTestOutput" class="flex flex-wrap items-center gap-1.5 min-h-[42px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Laghu vs Guru Interactive Rule Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Laghu Card -->
+        <div class="bg-white rounded-2xl border border-emerald-200/90 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-base">I</span>
+              <div>
+                <h3 class="font-semibold text-stone-900">Laghu (लघु) — Light Syllable</h3>
+                <p class="text-xs text-emerald-700 font-medium">1 Mātrā (1 beat) · Short duration</p>
+              </div>
+            </div>
+            <button type="button" onclick="playPattern(['L'])" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-medium inline-flex items-center gap-1 transition">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Hear 1 beat
+            </button>
+          </div>
+          <p class="text-sm text-stone-600">
+            A syllable with a <strong>short vowel</strong> (<span class="font-deva font-semibold">अ, इ, उ, ऋ, ऌ</span>) that is <em>not</em> followed by a conjunct consonant, anusvāra (<span class="font-deva">ं</span>), or visarga (<span class="font-deva">ः</span>).
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1" id="laghuExamples"></div>
+        </div>
+
+        <!-- Guru Card -->
+        <div class="bg-white rounded-2xl border border-amber-200/90 p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-900 font-bold flex items-center justify-center text-base">S</span>
+              <div>
+                <h3 class="font-semibold text-stone-900">Guru (गुरु) — Heavy Syllable</h3>
+                <p class="text-xs text-amber-800 font-medium">2 Mātrās (2 beats) · Double duration</p>
+              </div>
+            </div>
+            <button type="button" onclick="playPattern(['G'])" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 hover:bg-amber-100 text-xs font-medium inline-flex items-center gap-1 transition">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Hear 2 beats
+            </button>
+          </div>
+          <p class="text-sm text-stone-600">
+            A syllable is heavy if it has a <strong>long vowel</strong> (<span class="font-deva font-semibold">आ, ई, ऊ, ए, ऐ, ओ, औ</span>), carries <span class="font-deva font-semibold">ं</span> or <span class="font-deva font-semibold">ः</span>, sits before a <strong>conjunct consonant</strong> (<span class="font-deva">क्त, स्त, त्र</span>), or ends a <em>pāda</em> with a halant.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1" id="guruExamples"></div>
+        </div>
+      </div>
+
+      <!-- Interactive Syllable Weight Inspector -->
+      <div class="bg-stone-900 text-stone-100 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Rule Inspector</div>
+          <div id="ruleInspectorTitle" class="font-deva text-lg font-semibold">Tap any example syllable above (e.g., क, का, कं, सक्त)</div>
+          <p id="ruleInspectorDesc" class="text-sm text-stone-300">You’ll see the exact prosodic rule and hear its 1-beat or 2-beat duration.</p>
+        </div>
+        <div id="ruleInspectorBadge" class="shrink-0 px-4 py-2 rounded-xl bg-stone-800 border border-stone-700 text-sm font-mono text-amber-300">
+          L = 1 · G = 2
+        </div>
+      </div>
+
+      <!-- The 8 Gaṇas: Yamātārājabhānasalagām -->
+      <div class="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1.5 max-w-2xl">
+            <h3 class="font-serif-title text-xl font-bold text-stone-900">The 8 Gaṇas (अष्टगणाः) &amp; The Master Mnemonic</h3>
+            <p class="text-sm text-stone-600 leading-relaxed">
+              A <strong>Gaṇa</strong> is a 3-syllable rhythmic building block. Because each syllable can be <em>Laghu</em> (<code>I</code>) or <em>Guru</em> (<code>S</code>), there are <strong>2 × 2 × 2 = 8 possible triplets</strong>. Instead of memorizing 14 or 19 individual beats, Sanskrit poets compress a meter into a short Gaṇa formula (like <code>Ta-Ta-Ja-Ga-Ga</code>, where single leftover syllables are written as <strong>La</strong> = Laghu and <strong>Ga</strong> = Guru).
+            </p>
+            <p class="text-xs text-stone-500">
+              <strong>How the 10-syllable sūtra works:</strong> Pick any of the first 8 letters in <span class="font-deva font-semibold text-amber-900">यमाताराजभानसलगाम्</span> and read <em>that syllable + the next 2</em>—their weights give you that Gaṇa! (The final <strong>ल</strong> and <strong>गाम्</strong> complete the last two triplets.)
+            </p>
+          </div>
+          <button type="button" id="playMnemonicBtn" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold inline-flex items-center gap-1.5 transition self-start shrink-0">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>Play Full Sūtra</span>
+          </button>
+        </div>
+
+        <!-- 10-syllable Mnemonic Strip -->
+        <div class="bg-amber-50/70 border border-amber-200/70 rounded-xl p-4 overflow-x-auto space-y-3">
+          <div id="mnemonicStrip" class="flex items-center justify-start sm:justify-center gap-2 min-w-max"></div>
+          <div id="ganaExplainerBox" class="text-center text-xs sm:text-sm text-amber-950 font-medium">
+            Tap any Gaṇa card below to see its 3-syllable window, beat count, and example word.
+          </div>
+        </div>
+
+        <!-- 8 Gana Cards -->
+        <div id="ganaGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: METER LIBRARY ==================== -->
+    <section id="tab-library" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-stone-200/90 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-serif-title text-xl font-bold text-stone-900">Classical Sanskrit Meters (छन्दोमाला)</h2>
+          <p class="text-sm text-stone-600">Explore 9 foundational <em>vṛttas</em>, hear their rhythmic cadence, or load any verse into the Scansion Lab.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="meterFilters">
+          <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-800 text-white">All (9)</button>
+          <button type="button" data-filter="short" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-700 hover:bg-stone-200">8–12 Syllables</button>
+          <button type="button" data-filter="long" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-700 hover:bg-stone-200">14–19 Syllables</button>
+        </div>
+      </div>
+
+      <div id="meterLibraryGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- ==================== TAB 3: SCANSION & RHYTHM LAB ==================== -->
+    <section id="tab-lab" class="tab-panel hidden space-y-5">
+      <!-- Input Box (Vagdhenu-inspired) -->
+      <div class="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="font-serif-title text-xl font-bold text-stone-900">Live Scansion &amp; Rhythm Studio</h2>
+            <p class="text-sm text-stone-600">Paste any Sanskrit <em>śloka</em> in <strong>Devanagari</strong> or <strong>IAST</strong> (separate pādas by line breaks or <code>। / ॥</code>).</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 text-xs text-stone-600 cursor-pointer select-none bg-stone-100 px-2.5 py-1.5 rounded-lg">
+              <input id="padantaToggle" type="checkbox" checked class="accent-amber-800 rounded" />
+              <span>Allow Pādānta Guru</span>
+            </label>
+          </div>
+        </div>
+
+        <textarea id="verseInput" rows="3" class="w-full rounded-xl border border-stone-300 bg-stone-50/60 p-3.5 font-deva text-base sm:text-lg text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-700 focus:bg-white transition" placeholder="Paste Devanagari or IAST verse here...">वसुदेवसुतं देवं कंसचाणूरमर्दनम् ।
+देवकीपरमानन्दं कृष्णं वन्दे जगद्गुरुम् ॥</textarea>
+
+        <!-- Action Bar + Sample Shlokas -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="analyzeBtn" class="px-4 py-2 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-sm font-medium inline-flex items-center gap-1.5 shadow-sm transition">
+              <i data-lucide="scan-line" class="w-4 h-4"></i>
+              <span>Analyze Meter</span>
+            </button>
+            <button type="button" id="playLabBtn" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-medium inline-flex items-center gap-1.5 shadow-sm transition">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span id="playLabLabel">Play Rhythm</span>
+            </button>
+            <button type="button" id="stopLabBtn" class="px-3 py-2 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 text-sm font-medium hidden items-center gap-1 transition">
+              <i data-lucide="square" class="w-3.5 h-3.5"></i>
+              <span>Stop</span>
+            </button>
+          </div>
+          <span class="text-xs text-stone-500">Click any scanned syllable chip below to see its Laghu/Guru rule.</span>
+        </div>
+
+        <!-- Sample Shlokas Pills (Vagdhenu style) -->
+        <div class="pt-2 border-t border-stone-100">
+          <div class="text-xs font-medium text-stone-500 mb-2">Sample Ślokas — click to load &amp; scan:</div>
+          <div id="samplePills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Scansion Results -->
+      <div id="scansionResult" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 4: PRACTICE QUIZ ==================== -->
+    <section id="tab-quiz" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif-title text-xl font-bold text-stone-900">Chandas Practice Arena</h2>
+            <p class="text-sm text-stone-600">Test your ear and eye on syllable weights, <em>Gaṇas</em>, and classical meters.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">
+              Score: <span id="quizScore">0</span> / <span id="quizTotal">0</span>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
+              Streak: <span id="quizStreak">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-qmode="weight" class="qmode-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-800 text-white">Mode 1: Laghu vs. Guru</button>
+          <button type="button" data-qmode="gana" class="qmode-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">Mode 2: Name the Gaṇa</button>
+          <button type="button" data-qmode="meter" class="qmode-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">Mode 3: Identify the Meter</button>
+        </div>
+
+        <!-- Question Card -->
+        <div id="quizCard" class="rounded-2xl border border-stone-200 bg-stone-50/70 p-5 sm:p-6 space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: RHYTHM DRILL (REPEATING LOOP) ==================== -->
+    <section id="tab-drill" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-800">
+              <span>Chandas Loop Trainer</span>
+              <span>·</span>
+              <span class="font-deva normal-case text-sm">आवृत्ति-अभ्यासः</span>
+            </div>
+            <h2 class="font-serif-title text-xl sm:text-2xl font-bold text-stone-900">Repeat &amp; Internalize Meter Rhythm</h2>
+            <p class="text-sm text-stone-600">Loop the exact <strong>Laghu (1 beat)</strong> and <strong>Guru (2 beats)</strong> sequence repeatedly so your ear and voice lock into the meter.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="drillCycleBadge" class="px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
+              Ready · 0 loops
+            </span>
+          </div>
+        </div>
+
+        <!-- Meter & Loop Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+          <div class="space-y-1">
+            <label for="drillMeterSelect" class="block text-xs font-semibold text-stone-600 uppercase tracking-wider">Chandas (Meter)</label>
+            <select id="drillMeterSelect" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-700"></select>
+          </div>
+
+          <div id="drillAnustubhModeWrap" class="space-y-1">
+            <label for="drillAnustubhMode" class="block text-xs font-semibold text-stone-600 uppercase tracking-wider">Anuṣṭubh Pāda Mode</label>
+            <select id="drillAnustubhMode" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-700">
+              <option value="full">Full Śloka (All 4 Pādas)</option>
+              <option value="odd">Odd Pāda (1 &amp; 3 · 5L 6G 7G)</option>
+              <option value="even">Even Pāda (2 &amp; 4 · 5L 6G 7L)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label for="drillRepeatCount" class="block text-xs font-semibold text-stone-600 uppercase tracking-wider">Repetitions</label>
+            <select id="drillRepeatCount" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-700">
+              <option value="0" selected>∞ Continuous Loop</option>
+              <option value="3">3× Cycles</option>
+              <option value="5">5× Cycles</option>
+              <option value="10">10× Cycles</option>
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label class="block text-xs font-semibold text-stone-600 uppercase tracking-wider">Chant Cue &amp; Audio</label>
+            <div class="flex items-center gap-2 h-[38px]">
+              <button type="button" id="drillSoundToggle" class="flex-1 h-full px-3 rounded-xl border border-stone-300 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-800 inline-flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5 text-amber-800"></i>
+                <span id="drillSoundLabel">Sound: On</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Play / Stop + Tempo -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-stone-100">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="startDrillBtn" class="px-5 py-2.5 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition">
+              <i data-lucide="repeat" class="w-4 h-4"></i>
+              <span>Start Repeating Loop</span>
+            </button>
+            <button type="button" id="stopDrillBtn" class="hidden px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold items-center gap-1.5 shadow-sm transition">
+              <i data-lucide="square" class="w-3.5 h-3.5"></i>
+              <span>Stop Loop</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 text-xs text-stone-600 bg-stone-100 px-3 py-1.5 rounded-xl">
+            <span class="font-medium">Drill Speed:</span>
+            <input id="drillBpmSlider" type="range" min="55" max="150" value="96" class="w-24 accent-amber-800" aria-label="Drill Tempo BPM" />
+            <span id="drillBpmVal" class="font-mono font-bold text-stone-900 w-12">96 BPM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Beat Display -->
+      <div id="drillStage" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-stone-200/80 bg-white/60 mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
+      <div>Chandas-Bodhinī · Interactive Sanskrit Prosody &amp; Rhythm Tutor</div>
+      <div>Inspired by <a href="https://prathosh.in/vagdhenu/" target="_blank" rel="noopener noreferrer" class="text-amber-800 hover:underline font-medium">Vāgdhenu (IISc Bengaluru)</a></div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. PROSODY DATA: GANAS & METERS
+    // =========================================================================
+    const MNEMONIC = [
+      { syl: 'य', iast: 'ya', wt: 'L', gana: 'Ya-gaṇa' },
+      { syl: 'मा', iast: 'mā', wt: 'G', gana: 'Ma-gaṇa' },
+      { syl: 'ता', iast: 'tā', wt: 'G', gana: 'Ta-gaṇa' },
+      { syl: 'रा', iast: 'rā', wt: 'G', gana: 'Ra-gaṇa' },
+      { syl: 'ज', iast: 'ja', wt: 'L', gana: 'Ja-gaṇa' },
+      { syl: 'भा', iast: 'bhā', wt: 'G', gana: 'Bha-gaṇa' },
+      { syl: 'न', iast: 'na', wt: 'L', gana: 'Na-gaṇa' },
+      { syl: 'स', iast: 'sa', wt: 'L', gana: 'Sa-gaṇa' },
+      { syl: 'ल', iast: 'la', wt: 'L', gana: null },
+      { syl: 'गाम्', iast: 'gām', wt: 'G', gana: null }
+    ];
+
+    const GANAS = [
+      { code: 'Y', name: 'Ya (य)', pattern: 'LGG', startIdx: 0, mnemonic: 'य-मा-ता', desc: 'Ādi-laghu (Light first)', ex: 'नमोऽस्तु' },
+      { code: 'M', name: 'Ma (म)', pattern: 'GGG', startIdx: 1, mnemonic: 'मा-ता-रा', desc: 'Sarva-guru (All heavy)', ex: 'जन्माद्य' },
+      { code: 'T', name: 'Ta (त)', pattern: 'GGL', startIdx: 2, mnemonic: 'ता-रा-ज', desc: 'Anta-laghu (Light last)', ex: 'नाराय' },
+      { code: 'R', name: 'Ra (र)', pattern: 'GLG', startIdx: 3, mnemonic: 'रा-ज-भा', desc: 'Madhya-laghu (Light middle)', ex: 'मर्दनम्' },
+      { code: 'J', name: 'Ja (ज)', pattern: 'LGL', startIdx: 4, mnemonic: 'ज-भा-न', desc: 'Madhya-guru (Heavy middle)', ex: 'प्रदाय' },
+      { code: 'B', name: 'Bha (भ)', pattern: 'GLL', startIdx: 5, mnemonic: 'भा-न-स', desc: 'Ādi-guru (Heavy first)', ex: 'पूर्णगु' },
+      { code: 'N', name: 'Na (न)', pattern: 'LLL', startIdx: 6, mnemonic: 'न-स-ल', desc: 'Sarva-laghu (All light)', ex: 'निगम' },
+      { code: 'S', name: 'Sa (स)', pattern: 'LLG', startIdx: 7, mnemonic: 'स-ल-गाम्', desc: 'Anta-guru (Heavy last)', ex: 'यतितः' }
+    ];
+
+    const METERS = [
+      {
+        id: 'anustubh',
+        name: 'Anuṣṭubh (Śloka)',
+        sa: 'अनुष्टुभ्',
+        syllables: 8,
+        category: 'short',
+        yati: [8],
+        ganaFormula: 'Free 1–4 · 5th L, 6th G, 7th G (odd) / L (even)',
+        isAnustubh: true,
+        source: 'Kṛṣṇa Stuti (Vāgdhenu Sample)',
+        verse: 'वसुदेवसुतं देवं कंसचाणूरमर्दनम् ।\nदेवकीपरमानन्दं कृष्णं वन्दे जगद्गुरुम् ॥',
+        iast: 'vasudevasutaṃ devaṃ kaṃsacāṇūramardanam |\ndevakīparamānandaṃ kṛṣṇaṃ vande jagadgurum ||',
+        note: 'The most ubiquitous epic meter (Gītā, Rāmāyaṇa, Mahābhārata). "Free 1–4" means the first 4 syllables (and the 8th) can be almost any mix of Laghu and Guru—e.g., वसुदेव (I I S I) and शुक्लाम्बर (S S I I) are both valid. The meter locks only at syllables 5–7: 5th is Laghu (I), 6th is Guru (S), and 7th is Guru (S) in odd pādas (1, 3) or Laghu (I) in even pādas (2, 4).'
+      },
+      {
+        id: 'indravajra',
+        name: 'Indravajrā',
+        sa: 'इन्द्रवज्रा',
+        syllables: 11,
+        category: 'short',
+        yati: [11],
+        ganaFormula: 'Ta · Ta · Ja · Ga · Ga',
+        exactPattern: 'GGLGGLLGLGG',
+        source: 'Classical Invocation',
+        verse: 'त्वमेव माता च पिता त्वमेव\nत्वमेव बन्धुश्च सखा त्वमेव ।\nत्वमेव विद्या द्रविणं त्वमेव\nत्वमेव सर्वं मम देव देव ॥',
+        iast: 'tvameva mātā ca pitā tvameva\ntvameva bandhuśca sakhā tvameva |\ntvameva vidyā draviṇaṃ tvameva\ntvameva sarvaṃ mama deva deva ||',
+        note: 'Majestic 11-syllable meter opening with two heavy syllables (Ta-Ta-Ja-Ga-Ga). Often mixed with Upendravajrā to form Upajāti.'
+      },
+      {
+        id: 'upendravajra',
+        name: 'Upendravajrā',
+        sa: 'उपेन्द्रवज्रा',
+        syllables: 11,
+        category: 'short',
+        yati: [11],
+        ganaFormula: 'Ja · Ta · Ja · Ga · Ga',
+        exactPattern: 'LGLGGLLGLGG',
+        source: 'Bhagavad Gītā / Classic Subhāṣita',
+        verse: 'अनादिमध्यान्तमनन्तवीर्यम्\nअनन्तबाहुं शशिसूर्यनेत्रम् ।\nपश्यामि त्वां दीप्तहुताशवक्त्रं\nस्वतेजसा विश्वमिदं तपन्तम् ॥',
+        iast: 'anādimadhyāntamanantavīryam\nanantabāhuṃ śaśisūryanetram |\npaśyāmi tvāṃ dīptahutāśavaktraṃ\nsvatejasā viśvamidaṃ tapantam ||',
+        note: 'Identical to Indravajrā except the very first syllable is Laghu (Ja-Ta-Ja-Ga-Ga), giving a gentler rising opening.'
+      },
+      {
+        id: 'vamsastha',
+        name: 'Vaṃśastha',
+        sa: 'वंशस्थ',
+        syllables: 12,
+        category: 'short',
+        yati: [12],
+        ganaFormula: 'Ja · Ta · Ja · Ra',
+        exactPattern: 'LGLGGLLGLGLG',
+        source: 'Śrīmad Bhāgavatam 1.3.5 (Vāgdhenu)',
+        verse: 'पश्यन्त्यदो रूपमदभ्रचक्षुषः\nसहस्रपादोरुभुजाननाद्भुतम् ।\nसहस्रमूर्धश्रवणाक्षिनासिकं\nसहस्रमौल्यम्बरकुण्डलोल्लसत् ॥',
+        iast: 'paśyantyado rūpamadabhracakṣuṣaḥ\nsahasrapādorubhujānanādbhutam |\nsahasramūrdhaśravaṇākṣināsikaṃ\nsahasramaulyambarakuṇḍalollasat ||',
+        note: '12-syllable meter with a buoyant alternating pulse (L-G-L-G-G-L-L-G-L-G-L-G), extending Upendravajrā by one Laghu-Guru cadence.'
+      },
+      {
+        id: 'drutavilambita',
+        name: 'Drutavilambita',
+        sa: 'द्रुतविलम्बित',
+        syllables: 12,
+        category: 'short',
+        yati: [12],
+        ganaFormula: 'Na · Bha · Bha · Ra',
+        exactPattern: 'LLLGLLGLLGLG',
+        source: 'Śrīmad Bhāgavatam 1.1.4 (Vāgdhenu)',
+        verse: 'निगमकल्पतरोर्गलितं फलं\nशुकमुखादमृतद्रवसंयुतम् ।\nपिबत भागवतं रसमालयं\nमुहुरहो रसिका भुवि भावुकाः ॥',
+        iast: 'nigamakalpatarorgalitaṃ phalaṃ\nśukamukhādamṛtadravasaṃyutam |\npibata bhāgavataṃ rasamālayaṃ\nmuhuraho rasikā bhuvi bhāvukāḥ ||',
+        note: '"Swift yet poised": opens with three rapid Laghu syllables (Na-gaṇa) followed by tripping dactyls (Bha-Bha-Ra).'
+      },
+      {
+        id: 'vasantatilaka',
+        name: 'Vasantatilakā',
+        sa: 'वसन्ततिलका',
+        syllables: 14,
+        category: 'long',
+        yati: [8, 14],
+        ganaFormula: 'Ta · Bha · Ja · Ja · Ga · Ga',
+        exactPattern: 'GGLGLLLGLLGLGG',
+        source: 'Mahābhārata Tātparya Nirṇaya 1.1 (Vāgdhenu)',
+        verse: 'नारायणाय परिपूर्णगुणार्णवाय\nविश्वोदयस्थितिलयोन्नियतिप्रदाय ।\nज्ञानप्रदाय विबुधासुरसौख्यदुःख-\nसत्कारणाय वितताय नमोनमस्ते ॥',
+        iast: 'nārāyaṇāya paripūrṇaguṇārṇavāya\nviśvodayasthitilayonniyatipradāya |\njñānapradāya vibudhāsurasaukhyaduḥkha-\nsatkāraṇāya vitatāya namonamaste ||',
+        note: '"Ornament of Spring": 14 syllables per pāda with a graceful pause around the 8th syllable. Beloved for stotras and kāvya.'
+      },
+      {
+        id: 'malini',
+        name: 'Mālinī',
+        sa: 'मालिनी',
+        syllables: 15,
+        category: 'long',
+        yati: [8, 15],
+        ganaFormula: 'Na · Na · Ma · Ya · Ya (Yati: 8 + 7)',
+        exactPattern: 'LLLLLLGGGLGGLGG',
+        source: 'Traditional Stuti',
+        verse: 'अतुलितबलधामं हेमशैलाभदेहं\nदनुजवनकृशानुं ज्ञानिनामग्रगण्यम् ।\nसकलगुणनिधानं वानराणामधीशं\nरघुपतिप्रियभक्तं वातजातं नमामि ॥',
+        iast: 'atulitabaladhāmaṃ hemaśailābhadehaṃ\ndanujavanakṛśānuṃ jñānināmagragaṇyam |\nsakalaguṇanidhānaṃ vānarāṇāmadhīśaṃ\nraghupatipriyabhaktaṃ vātajātaṃ namāmi ||',
+        note: 'Unmistakable 15-syllable meter: 6 rapid Laghu syllables rush into a crisp pause at syllable 8, then glide through Ma-Ya-Ya.'
+      },
+      {
+        id: 'mandakranta',
+        name: 'Mandākrāntā',
+        sa: 'मन्दाक्रान्ता',
+        syllables: 17,
+        category: 'long',
+        yati: [4, 10, 17],
+        ganaFormula: 'Ma · Bha · Na · Ta · Ta · Ga · Ga (Yati: 4 + 6 + 7)',
+        exactPattern: 'GGGGLLLLLGGLGGLGG',
+        source: 'Kālidāsa — Meghadūta 1.1',
+        verse: 'कश्चित्कान्ताविरहगुरुणा स्वाधिकारात्प्रमत्तः\nशापेनास्तङ्गमितमहिमा वर्षभोग्येण भर्तुः ।\nयक्षश्चक्रे जनकतनयास्नानपुण्योदकेषु\nस्निग्धच्छायातरुषु वसतिं रामगिर्याश्रमेषु ॥',
+        iast: 'kaścitkāntāvirahaguruṇā svādhikārātpramattaḥ\nśāpenāstaṅgamitamahimā varṣabhogyeṇa bhartuḥ |\nyakṣaścakre janakatanayāsnānapuṇyodakeṣu\nsnigdhacchāyātaruṣu vasatiṃ rāmagiryāśrameṣu ||',
+        note: '"Slow-stepping": opens with 4 heavy syllables (Ma + Bha-start), pauses at 4, flows through 5 light syllables to pause at 10, then settles.'
+      },
+      {
+        id: 'sardulavikridita',
+        name: 'Śārdūlavikrīḍita',
+        sa: 'शार्दूलविक्रीडित',
+        syllables: 19,
+        category: 'long',
+        yati: [12, 19],
+        ganaFormula: 'Ma · Sa · Ja · Sa · Ta · Ta · Ga (Yati: 12 + 7)',
+        exactPattern: 'GGGLLGLGLLLGGGLGGLG',
+        source: 'Śrīmad Bhāgavatam 1.1.2 (Vāgdhenu)',
+        verse: 'जन्माद्यस्य यतोऽन्वयादितरतश्चार्थेष्वभिज्ञः स्वराट्\nतेने ब्रह्म हृदा य आदिकवये मुह्यन्ति यं सूरयः ।\nतेजोवारिमृदां यथा विनिमयो यत्र त्रिसर्गो मृषा\nधाम्ना स्वेन सदा निरस्तकुहकं सत्यं परं धीमहि ॥',
+        iast: 'janmādyasya yato\'nvayāditarataścārtheṣvabhijñaḥ svarāṭ\ntene brahma hṛdā ya ādikavaye muhyanti yaṃ sūrayaḥ |\ntejovārimṛdāṃ yathā vinimayo yatra trisargo mṛṣā\ndhāmnā svena sadā nirastakuhakaṃ satyaṃ paraṃ dhīmahi ||',
+        note: '"Tiger\'s Play": grand 19-syllable meter with a commanding caesura at syllable 12.'
+      }
+    ];
+
+    const SAMPLES = [
+      { label: 'Kṛṣṇa · Anuṣṭubh', text: 'वसुदेवसुतं देवं कंसचाणूरमर्दनम् ।\nदेवकीपरमानन्दं कृष्णं वन्दे जगद्गुरुम् ॥' },
+      { label: 'Viṣṇu · Anuṣṭubh', text: 'शुक्लाम्बरधरं विष्णुं शशिवर्णं चतुर्भुजम् ।\nप्रसन्नवदनं ध्यायेत् सर्वविघ्नोपशान्तये ॥' },
+      { label: 'Nārāyaṇāya · Vasantatilakā', text: 'नारायणाय परिपूर्णगुणार्णवाय\nविश्वोदयस्थितिलयोन्नियतिप्रदाय ।\nज्ञानप्रदाय विबुधासुरसौख्यदुःख-\nसत्कारणाय वितताय नमोनमस्ते ॥' },
+      { label: 'Janmādyasya · Śārdūlavikrīḍita', text: 'जन्माद्यस्य यतोऽन्वयादितरतश्चार्थेष्वभिज्ञः स्वराट्\nतेने ब्रह्म हृदा य आदिकवये मुह्यन्ति यं सूरयः ।\nतेजोवारिमृदां यथा विनिमयो यत्र त्रिसर्गो मृषा\nधाम्ना स्वेन सदा निरस्तकुहकं सत्यं परं धीमहि ॥' },
+      { label: 'Hanumān · Mālinī', text: 'अतुलितबलधामं हेमशैलाभदेहं\nदनुजवनकृशानुं ज्ञानिनामग्रगण्यम् ।\nसकलगुणनिधानं वानराणामधीशं\nरघुपतिप्रियभक्तं वातजातं नमामि ॥' },
+      { label: 'Bhāgavatam · Drutavilambita', text: 'निगमकल्पतरोर्गलितं फलं\nशुकमुखादमृतद्रवसंयुतम् ।\nपिबत भागवतं रसमालयं\nमुहुरहो रसिका भुवि भावुकाः ॥' },
+      { label: 'Bhāgavatam · Vaṃśastha', text: 'पश्यन्त्यदो रूपमदभ्रचक्षुषः\nसहस्रपादोरुभुजाननाद्भुतम् ।\nसहस्रमूर्धश्रवणाक्षिनासिकं\nसहस्रमौल्यम्बरकुण्डलोल्लसत् ॥' },
+      { label: 'Meghadūta · Mandākrāntā', text: 'कश्चित्कान्ताविरहगुरुणा स्वाधिकारात्प्रमत्तः\nशापेनास्तङ्गमितमहिमा वर्षभोग्येण भर्तुः ।\nयक्षश्चक्रे जनकतनयास्नानपुण्योदकेषु\nस्निग्धच्छायातरुषु वसतिं रामगिर्याश्रमेषु ॥' }
+    ];
+
+    // =========================================================================
+    // 2. SANSKRIT PROSODY ENGINE (DEVANAGARI & IAST)
+    // =========================================================================
+    const DEVA_INDEP_SHORT = new Set(['अ','इ','उ','ऋ','ऌ','ऎ','ऒ']);
+    const DEVA_INDEP_LONG = new Set(['आ','ई','ऊ','ॠ','ॡ','ए','ऐ','ओ','औ']);
+    const DEVA_MATRA_SHORT = new Set(['ि','ु','ृ','ॢ']);
+    const DEVA_MATRA_LONG = new Set(['ा','ी','ू','ॄ','ॣ','े','ै','ो','ौ']);
+    const DEVA_HALANT = '्';
+    const DEVA_MODIFIERS = new Set(['ं','ः','ँ']);
+
+    function isDevaConsonant(ch) {
+      if (!ch) return false;
+      const c = ch.charCodeAt(0);
+      return (c >= 0x0915 && c <= 0x0939) || (c >= 0x0958 && c <= 0x095F);
+    }
+
+    function isDevaText(str) {
+      return /[\u0900-\u097F]/.test(str);
+    }
+
+    function parseDevanagariPada(padaText) {
+      const clean = padaText.replace(/[।॥,.;:!?—\-\u200d\u200cऽ]/g, ' ');
+      const chars = Array.from(clean);
+      const tokens = [];
+      let i = 0;
+
+      while (i < chars.length) {
+        const ch = chars[i];
+        if (ch === ' ' || ch === '\t') {
+          i++;
+          continue;
+        }
+        if (ch === 'ॐ') {
+          tokens.push({ type: 'vowel', text: 'ॐ', long: true, hasMod: true, modName: 'Om (long + anusvāra)' });
+          i++;
+          continue;
+        }
+        if (DEVA_INDEP_SHORT.has(ch) || DEVA_INDEP_LONG.has(ch)) {
+          let text = ch;
+          const long = DEVA_INDEP_LONG.has(ch);
+          let hasMod = false;
+          let modName = '';
+          i++;
+          while (i < chars.length && DEVA_MODIFIERS.has(chars[i])) {
+            text += chars[i];
+            if (chars[i] === 'ं' || chars[i] === 'ः') {
+              hasMod = true;
+              modName = chars[i] === 'ं' ? 'Anusvāra (ं)' : 'Visarga (ः)';
+            }
+            i++;
+          }
+          tokens.push({ type: 'vowel', text, long, hasMod, modName });
+          continue;
+        }
+        if (isDevaConsonant(ch)) {
+          let cons = ch;
+          i++;
+          if (i < chars.length && chars[i] === '़') {
+            cons += chars[i];
+            i++;
+          }
+          if (i < chars.length && chars[i] === DEVA_HALANT) {
+            tokens.push({ type: 'halant_c', text: cons + DEVA_HALANT });
+            i++;
+          } else if (i < chars.length && (DEVA_MATRA_SHORT.has(chars[i]) || DEVA_MATRA_LONG.has(chars[i]))) {
+            const matra = chars[i];
+            const long = DEVA_MATRA_LONG.has(matra);
+            let text = cons + matra;
+            let hasMod = false;
+            let modName = '';
+            i++;
+            while (i < chars.length && DEVA_MODIFIERS.has(chars[i])) {
+              text += chars[i];
+              if (chars[i] === 'ं' || chars[i] === 'ः') {
+                hasMod = true;
+                modName = chars[i] === 'ं' ? 'Anusvāra (ं)' : 'Visarga (ः)';
+              }
+              i++;
+            }
+            tokens.push({ type: 'cv', text, long, hasMod, modName });
+          } else {
+            let text = cons;
+            let hasMod = false;
+            let modName = '';
+            while (i < chars.length && DEVA_MODIFIERS.has(chars[i])) {
+              text += chars[i];
+              if (chars[i] === 'ं' || chars[i] === 'ः') {
+                hasMod = true;
+                modName = chars[i] === 'ं' ? 'Anusvāra (ं)' : 'Visarga (ः)';
+              }
+              i++;
+            }
+            tokens.push({ type: 'cv', text, long: false, hasMod, modName });
+          }
+          continue;
+        }
+        i++;
+      }
+
+      const syllables = [];
+      let pendingOnset = '';
+      for (let t = 0; t < tokens.length; t++) {
+        const tok = tokens[t];
+        if (tok.type === 'halant_c') {
+          pendingOnset += tok.text;
+        } else {
+          const onsetCount = pendingOnset ? Array.from(pendingOnset).filter(c => c === DEVA_HALANT).length : 0;
+          syllables.push({
+            text: pendingOnset + tok.text,
+            long: tok.long,
+            hasMod: tok.hasMod,
+            modName: tok.modName,
+            onsetConjunct: onsetCount,
+            trailingHalant: false
+          });
+          pendingOnset = '';
+        }
+      }
+      if (pendingOnset && syllables.length > 0) {
+        syllables[syllables.length - 1].text += pendingOnset;
+        syllables[syllables.length - 1].trailingHalant = true;
+      }
+
+      return syllables.map((s, idx) => {
+        const next = syllables[idx + 1];
+        const followedByConjunct = next && (next.onsetConjunct >= 1);
+        let weight = 'L';
+        let reason = 'Short vowel with no following conjunct';
+
+        if (s.long) {
+          weight = 'G';
+          reason = 'Long vowel (Dīrgha)';
+        } else if (s.hasMod) {
+          weight = 'G';
+          reason = `Followed by ${s.modName}`;
+        } else if (followedByConjunct) {
+          weight = 'G';
+          reason = `Precedes conjunct consonant (${next.text})`;
+        } else if (s.trailingHalant) {
+          weight = 'G';
+          reason = 'Ends in a halant consonant (coda)';
+        }
+
+        return {
+          text: s.text,
+          weight,
+          reason,
+          isLast: idx === syllables.length - 1
+        };
+      });
+    }
+
+    function parseIastPada(padaText) {
+      const clean = padaText.toLowerCase().replace(/[।॥,.;:!?—\-']/g, ' ').trim();
+      const VOWELS_LONG = ['ā', 'ī', 'ū', 'ṝ', 'ḹ', 'ai', 'au', 'e', 'o'];
+      const VOWELS_SHORT = ['a', 'i', 'u', 'ṛ', 'ḷ'];
+      const ALL_VOWELS = [...VOWELS_LONG, ...VOWELS_SHORT];
+      const MODS = ['ṃ', 'ṁ', 'ḥ'];
+
+      const s = clean.replace(/\s+/g, '');
+      const syllables = [];
+      let i = 0;
+
+      const vowelSpans = [];
+      while (i < s.length) {
+        let matched = null;
+        for (const v of ALL_VOWELS) {
+          if (s.startsWith(v, i)) {
+            matched = v;
+            break;
+          }
+        }
+        if (matched) {
+          const isLong = VOWELS_LONG.includes(matched);
+          let mod = '';
+          let end = i + matched.length;
+          if (end < s.length && MODS.includes(s[end])) {
+            mod = s[end];
+            end++;
+          }
+          vowelSpans.push({ start: i, end, isLong, mod });
+          i = end;
+        } else {
+          i++;
+        }
+      }
+
+      if (vowelSpans.length === 0) return [];
+
+      const countConsonants = (cluster) => {
+        if (!cluster) return 0;
+        const normalized = cluster
+          .replace(/kh|gh|ch|jh|ṭh|ḍh|th|dh|ph|bh/g, 'X')
+          .replace(/[^a-zāīūṛṝḷḹṅñṭḍṇśṣṃṁḥX]/g, '');
+        return normalized.length;
+      };
+
+      for (let k = 0; k < vowelSpans.length; k++) {
+        const cur = vowelSpans[k];
+        const prevEnd = k === 0 ? 0 : vowelSpans[k - 1].end;
+        const nextStart = k + 1 < vowelSpans.length ? vowelSpans[k + 1].start : s.length;
+        const onset = s.slice(prevEnd, cur.start);
+        const coda = k + 1 === vowelSpans.length ? s.slice(cur.end, nextStart) : '';
+        const between = k + 1 < vowelSpans.length ? s.slice(cur.end, nextStart) : '';
+        const consBetween = countConsonants(between);
+        const trailingCons = countConsonants(coda);
+
+        let weight = 'L';
+        let reason = 'Short vowel with no following conjunct';
+
+        if (cur.isLong) {
+          weight = 'G';
+          reason = 'Long vowel (Dīrgha)';
+        } else if (cur.mod) {
+          weight = 'G';
+          reason = cur.mod === 'ḥ' ? 'Followed by Visarga (ḥ)' : 'Followed by Anusvāra (ṃ)';
+        } else if (consBetween >= 2) {
+          weight = 'G';
+          reason = `Followed by conjunct consonant (${between})`;
+        } else if (trailingCons >= 1) {
+          weight = 'G';
+          reason = `Ends in consonant (${coda})`;
+        }
+
+        const display = (k === 0 ? onset : (onset.length > 0 ? onset : '')) + s.slice(cur.start, cur.end) + coda;
+        syllables.push({
+          text: display,
+          weight,
+          reason,
+          isLast: k === vowelSpans.length - 1
+        });
+      }
+      return syllables;
+    }
+
+    function splitIntoPadas(rawText) {
+      const lines = rawText
+        .split(/[\n।॥]+/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      const finalPadas = [];
+      for (const line of lines) {
+        const syls = isDevaText(line) ? parseDevanagariPada(line) : parseIastPada(line);
+        if (syls.length === 16) {
+          const words = line.split(/\s+/);
+          let acc = 0;
+          let splitIdx = -1;
+          for (let w = 0; w < words.length; w++) {
+            const wSyls = isDevaText(words[w]) ? parseDevanagariPada(words[w]) : parseIastPada(words[w]);
+            acc += wSyls.length;
+            if (acc === 8) {
+              splitIdx = w + 1;
+              break;
+            }
+          }
+          if (splitIdx > 0 && splitIdx < words.length) {
+            finalPadas.push(words.slice(0, splitIdx).join(' '));
+            finalPadas.push(words.slice(splitIdx).join(' '));
+            continue;
+          }
+        }
+        finalPadas.push(line);
+      }
+      return finalPadas;
+    }
+
+    function getGanaName(triplet) {
+      const found = GANAS.find(g => g.pattern === triplet);
+      return found ? found.name.split(' ')[0] : triplet;
+    }
+
+    function detectMeterForPadas(scannedPadas, allowPadanta) {
+      const getPatternStr = (syls) => syls.map((s, idx) => {
+        if (allowPadanta && idx === syls.length - 1 && s.weight === 'L') return 'G';
+        return s.weight;
+      }).join('');
+
+      const patterns = scannedPadas.map(getPatternStr);
+      const lengths = patterns.map(p => p.length);
+
+      let best = null;
+      let bestScore = -1;
+
+      for (const m of METERS) {
+        if (m.isAnustubh) {
+          const eightCount = lengths.filter(l => l === 8).length;
+          if (eightCount > 0) {
+            let matchPts = 0;
+            let totalPts = 0;
+            patterns.forEach((p, pIdx) => {
+              if (p.length === 8) {
+                totalPts += 3;
+                if (p[4] === 'L') matchPts += 1;
+                if (p[5] === 'G') matchPts += 1;
+                const isEven = (pIdx % 2 === 1);
+                if ((isEven && p[6] === 'L') || (!isEven && p[6] === 'G')) matchPts += 1;
+              } else {
+                totalPts += 3;
+              }
+            });
+            const score = (eightCount / patterns.length) * 0.6 + (matchPts / Math.max(1, totalPts)) * 0.4;
+            if (score > bestScore) {
+              bestScore = score;
+              best = { meter: m, confidence: Math.round(score * 100) };
+            }
+          }
+          continue;
+        }
+
+        if (!m.exactPattern) continue;
+        let matches = 0;
+        let total = 0;
+        patterns.forEach(p => {
+          const target = m.exactPattern;
+          const maxL = Math.max(p.length, target.length);
+          total += maxL;
+          for (let i = 0; i < Math.min(p.length, target.length); i++) {
+            if (p[i] === target[i] || (allowPadanta && i === p.length - 1 && target[i] === 'G')) {
+              matches++;
+            }
+          }
+        });
+        const score = total > 0 ? matches / total : 0;
+        if (score > bestScore) {
+          bestScore = score;
+          best = { meter: m, confidence: Math.round(score * 100) };
+        }
+      }
+
+      return best;
+    }
+
+    // =========================================================================
+    // 3. WEB AUDIO SYNTHESIZER (TANPURA DRONE + METRICAL RHYTHM ENGINE)
+    // =========================================================================
+    let audioCtx = null;
+    let tanpuraNodes = null;
+    let isTanpuraOn = false;
+    let activePlayTimers = [];
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function toggleTanpura() {
+      const btn = document.getElementById('tanpuraToggle');
+      const lbl = document.getElementById('tanpuraLabel');
+      if (isTanpuraOn) {
+        if (tanpuraNodes) {
+          tanpuraNodes.gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
+          const old = tanpuraNodes;
+          setTimeout(() => {
+            old.oscs.forEach(o => { try { o.stop(); } catch (e) {} });
+          }, 350);
+          tanpuraNodes = null;
+        }
+        isTanpuraOn = false;
+        lbl.textContent = 'Tanpura: Off';
+        btn.classList.remove('bg-amber-100', 'border-amber-400', 'text-amber-900');
+      } else {
+        const ctx = ensureAudio();
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, ctx.currentTime);
+        master.gain.exponentialRampToValueAtTime(0.045, ctx.currentTime + 0.6);
+        master.connect(ctx.destination);
+
+        const freqs = [138.59, 207.65, 277.18];
+        const oscs = freqs.map((f, idx) => {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          osc.type = idx === 1 ? 'triangle' : 'sawtooth';
+          osc.frequency.value = f;
+          filter.type = 'lowpass';
+          filter.frequency.value = 520;
+          osc.connect(filter);
+          filter.connect(master);
+          osc.start();
+          return osc;
+        });
+
+        tanpuraNodes = { gain: master, oscs };
+        isTanpuraOn = true;
+        lbl.textContent = 'Tanpura: On';
+        btn.classList.add('bg-amber-100', 'border-amber-400', 'text-amber-900');
+      }
+    }
+
+    function playTone(isGuru, durationSec) {
+      const ctx = ensureAudio();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      const baseFreq = isGuru ? 349.23 : 277.18;
+      osc.type = isGuru ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(baseFreq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(isGuru ? 0.18 : 0.14, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + Math.max(0.08, durationSec * 0.9));
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + durationSec);
+    }
+
+    function stopPlayback() {
+      activePlayTimers.forEach(t => clearTimeout(t));
+      activePlayTimers = [];
+      document.querySelectorAll('.syllable-chip.active-beat').forEach(el => el.classList.remove('active-beat'));
+      const stopBtn = document.getElementById('stopLabBtn');
+      const playLbl = document.getElementById('playLabLabel');
+      if (stopBtn) {
+        stopBtn.classList.add('hidden');
+        stopBtn.classList.remove('inline-flex');
+      }
+      if (playLbl) playLbl.textContent = 'Play Rhythm';
+    }
+
+    function playPattern(weights, chipElements = null, onDone = null) {
+      stopPlayback();
+      ensureAudio();
+      const bpm = Number(document.getElementById('globalBpm').value) || 96;
+      const matraSec = 60 / bpm / 1.4;
+      let elapsedMs = 0;
+
+      weights.forEach((w, idx) => {
+        const isG = w === 'G';
+        const durSec = isG ? matraSec * 2 : matraSec;
+        const timer = setTimeout(() => {
+          document.querySelectorAll('.syllable-chip.active-beat').forEach(el => el.classList.remove('active-beat'));
+          if (chipElements && chipElements[idx]) {
+            chipElements[idx].classList.add('active-beat');
+            chipElements[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+          }
+          playTone(isG, durSec);
+        }, elapsedMs);
+        activePlayTimers.push(timer);
+        elapsedMs += durSec * 1000;
+      });
+
+      const endTimer = setTimeout(() => {
+        stopPlayback();
+        if (onDone) onDone();
+      }, elapsedMs + 80);
+      activePlayTimers.push(endTimer);
+    }
+
+    // =========================================================================
+    // 4. RENDER FOUNDATIONS (TAB 1)
+    // =========================================================================
+    const LAGHU_EXAMPLES = [
+      { syl: 'क', rule: 'Short inherent vowel अ (a) — 1 mātrā' },
+      { syl: 'कि', rule: 'Short vowel sign इ (i) — 1 mātrā' },
+      { syl: 'कु', rule: 'Short vowel sign उ (u) — 1 mātrā' },
+      { syl: 'कृ', rule: 'Short vocalic ऋ (ṛ) — 1 mātrā' },
+      { syl: 'प्र', rule: 'Conjunct onset (प्र) does NOT make THIS syllable Guru; it only makes a PRECEDING syllable Guru!' }
+    ];
+
+    const GURU_EXAMPLES = [
+      { syl: 'का', rule: 'Long vowel आ (ā) — 2 mātrās' },
+      { syl: 'के', rule: 'Guṇa vowel ए (e) is always long — 2 mātrās' },
+      { syl: 'कं', rule: 'Carries Anusvāra (ं) — 2 mātrās' },
+      { syl: 'कः', rule: 'Carries Visarga (ः) — 2 mātrās' },
+      { syl: 'सक्त', rule: 'Here "स" becomes Guru because it is followed by the conjunct "क्त"!' }
+    ];
+
+    function inspectRule(syl, weight, rule) {
+      const title = document.getElementById('ruleInspectorTitle');
+      const desc = document.getElementById('ruleInspectorDesc');
+      const badge = document.getElementById('ruleInspectorBadge');
+      title.textContent = `${syl} — ${weight === 'G' ? 'Guru (गुरु)' : 'Laghu (लघु)'}`;
+      desc.textContent = rule;
+      badge.textContent = weight === 'G' ? 'S · 2 Mātrās' : 'I · 1 Mātrā';
+      playPattern([weight]);
+    }
+
+    const SYLLABLE_EXAMPLES = [
+      {
+        word: 'वसुदेव',
+        iast: 'va-su-de-va',
+        count: 4,
+        parts: ['व', 'सु', 'दे', 'व'],
+        why: 'Each consonant carries its own vowel (a, u, e, a), giving 4 clean syllables.'
+      },
+      {
+        word: 'कृष्णम्',
+        iast: 'kṛ-ṣṇam',
+        count: 2,
+        parts: ['कृ', 'ष्णम्'],
+        why: 'Only 2 vowels (ṛ and a)! Both ष् (halant) and final म् (halant) attach to the second syllable instead of adding extra syllables.'
+      },
+      {
+        word: 'मर्दनम्',
+        iast: 'mar-da-nam',
+        count: 3,
+        parts: ['म', 'र्द', 'नम्'],
+        why: '3 vowels = 3 syllables. The half-r (र्) rides onto द, and final म् closes नम्.'
+      },
+      {
+        word: 'राम vs राम्',
+        iast: 'rā-ma (2) vs rām (1)',
+        count: 2,
+        parts: ['रा', 'म'],
+        why: 'Sanskrit never drops the final "a" vowel like Hindi does: राम has 2 syllables, while राम् (with halant) has 1.'
+      },
+      {
+        word: 'सत्यम्',
+        iast: 'sat-yam',
+        count: 2,
+        parts: ['स', 'त्यम्'],
+        why: 'Even with the conjunct त्य and trailing म्, there are only 2 vowels (a, a) — so 2 syllables.'
+      },
+      {
+        word: 'परमानन्दम्',
+        iast: 'pa-ra-mā-nan-dam',
+        count: 5,
+        parts: ['प', 'र', 'मा', 'न', 'न्दम्'],
+        why: '5 vowels = 5 syllables. Notice न्दम् is one syllable because न् has no vowel.'
+      }
+    ];
+
+    function showSyllableExample(idx) {
+      const ex = SYLLABLE_EXAMPLES[idx];
+      document.querySelectorAll('.syl-ex-btn').forEach((b, i) => {
+        b.classList.toggle('bg-amber-800', i === idx);
+        b.classList.toggle('text-white', i === idx);
+        b.classList.toggle('border-amber-800', i === idx);
+        b.classList.toggle('bg-white', i !== idx);
+        b.classList.toggle('text-stone-800', i !== idx);
+      });
+
+      const box = document.getElementById('syllableExampleDisplay');
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-baseline gap-2">
+            <span class="font-deva text-lg font-bold text-stone-900">${ex.word}</span>
+            <span class="text-xs text-stone-500 font-medium">${ex.iast}</span>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">${ex.count} syllables</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          ${ex.parts.map((p, i) => `
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-deva text-base font-semibold text-stone-900">
+              <span class="text-[10px] font-sans font-bold text-stone-400">${i + 1}</span>
+              ${p}
+            </span>
+          `).join('<span class="text-stone-300 font-bold">·</span>')}
+        </div>
+        <p class="text-xs text-stone-600 leading-relaxed">${ex.why}</p>
+      `;
+    }
+
+    function updateSyllableTester() {
+      const val = document.getElementById('syllableTestInput').value.trim();
+      const out = document.getElementById('syllableTestOutput');
+      if (!val) {
+        out.innerHTML = '<span class="text-xs text-stone-400">Type a word above to count its syllables.</span>';
+        return [];
+      }
+      const syls = isDevaText(val) ? parseDevanagariPada(val) : parseIastPada(val);
+      if (syls.length === 0) {
+        out.innerHTML = '<span class="text-xs text-stone-400">No Sanskrit syllables detected yet.</span>';
+        return [];
+      }
+      out.innerHTML = `
+        <span class="px-2 py-0.5 rounded-full bg-stone-200 text-stone-800 text-[11px] font-bold mr-1">${syls.length} ${syls.length === 1 ? 'syllable' : 'syllables'}</span>
+        ${syls.map(s => `
+          <span class="px-2 py-0.5 rounded-lg border text-sm font-deva font-medium ${s.weight === 'G' ? 'bg-amber-50 border-amber-300 text-amber-950' : 'bg-emerald-50 border-emerald-300 text-emerald-950'}">
+            ${s.text}
+          </span>
+        `).join('')}
+      `;
+      return syls;
+    }
+
+    function renderFoundations() {
+      const sylPills = document.getElementById('syllableExamplePills');
+      sylPills.innerHTML = SYLLABLE_EXAMPLES.map((ex, idx) => `
+        <button type="button" onclick="showSyllableExample(${idx})" class="syl-ex-btn px-3 py-1 rounded-lg border border-stone-300 bg-white text-stone-800 font-deva text-sm font-medium hover:border-amber-600 transition">
+          ${ex.word}
+        </button>
+      `).join('');
+      showSyllableExample(0);
+      updateSyllableTester();
+
+      const lBox = document.getElementById('laghuExamples');
+      const gBox = document.getElementById('guruExamples');
+
+      lBox.innerHTML = LAGHU_EXAMPLES.map(ex => `
+        <button type="button" onclick="inspectRule('${ex.syl}', 'L', '${ex.rule.replace(/'/g, "\\'")}')"
+          class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-deva text-base font-semibold transition">
+          ${ex.syl} <span class="font-sans text-[11px] font-bold text-emerald-700 ml-1">I</span>
+        </button>
+      `).join('');
+
+      gBox.innerHTML = GURU_EXAMPLES.map(ex => `
+        <button type="button" onclick="inspectRule('${ex.syl}', 'G', '${ex.rule.replace(/'/g, "\\'")}')"
+          class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-deva text-base font-semibold transition">
+          ${ex.syl} <span class="font-sans text-[11px] font-bold text-amber-700 ml-1">S</span>
+        </button>
+      `).join('');
+
+      const mStrip = document.getElementById('mnemonicStrip');
+      mStrip.innerHTML = MNEMONIC.map((m, idx) => `
+        <div data-mn-idx="${idx}" class="mn-cell syllable-chip flex flex-col items-center px-3 py-2 rounded-xl border border-amber-200/80 bg-white transition">
+          <span class="font-deva text-lg font-bold text-stone-900">${m.syl}</span>
+          <span class="text-[11px] text-stone-500">${m.iast}</span>
+          <span class="mt-1 text-[11px] font-bold px-1.5 py-0.5 rounded ${m.wt === 'G' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">${m.wt === 'G' ? 'S (G)' : 'I (L)'}</span>
+        </div>
+      `).join('');
+
+      const gGrid = document.getElementById('ganaGrid');
+      gGrid.innerHTML = GANAS.map((g, idx) => `
+        <button type="button" onclick="selectGana(${idx})" id="gana-card-${idx}"
+          class="gana-card text-left p-3.5 rounded-xl border border-stone-200 bg-stone-50/60 hover:bg-amber-50/70 hover:border-amber-300 transition space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-sm text-stone-900">${g.name}</span>
+            <span class="font-mono text-xs font-bold tracking-wider px-2 py-0.5 rounded bg-white border border-stone-200 text-amber-900">${g.pattern}</span>
+          </div>
+          <div class="text-xs text-stone-600">${g.desc}</div>
+          <div class="font-deva text-xs text-amber-800 font-medium">${g.mnemonic}</div>
+        </button>
+      `).join('');
+    }
+
+    function selectGana(idx) {
+      const g = GANAS[idx];
+      document.querySelectorAll('.gana-card').forEach(el => el.classList.remove('ring-2', 'ring-amber-700', 'bg-amber-50'));
+      document.getElementById(`gana-card-${idx}`).classList.add('ring-2', 'ring-amber-700', 'bg-amber-50');
+
+      document.querySelectorAll('.mn-cell').forEach((el, i) => {
+        if (i >= g.startIdx && i < g.startIdx + 3) {
+          el.classList.add('ring-2', 'ring-amber-700', 'bg-amber-100', 'scale-105');
+        } else {
+          el.classList.remove('ring-2', 'ring-amber-700', 'bg-amber-100', 'scale-105');
+        }
+      });
+
+      const matras = g.pattern.split('').reduce((sum, w) => sum + (w === 'G' ? 2 : 1), 0);
+      const patSymbols = g.pattern.split('').map(w => w === 'G' ? 'S' : 'I').join(' · ');
+      const box = document.getElementById('ganaExplainerBox');
+      if (box) {
+        box.innerHTML = `<strong>${g.name}</strong> = <span class="font-deva font-semibold">${g.mnemonic}</span> → <code>${patSymbols}</code> (${matras} mātrās · ${g.desc}) · Example: <span class="font-deva font-semibold">${g.ex}</span>`;
+      }
+
+      playPattern(g.pattern.split(''));
+    }
+
+    // =========================================================================
+    // 5. RENDER METER LIBRARY (TAB 2)
+    // =========================================================================
+    function renderLibrary(filter = 'all') {
+      const grid = document.getElementById('meterLibraryGrid');
+      const items = METERS.filter(m => filter === 'all' || m.category === filter);
+
+      grid.innerHTML = items.map(m => {
+        const pat = m.exactPattern || 'XXXXLGGX';
+        const dots = pat.split('').map((w, i) => {
+          const isYati = m.yati && m.yati.includes(i) && i > 0;
+          const badge = `<span class="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-bold ${
+            w === 'G' ? 'bg-amber-100 text-amber-900 border border-amber-300'
+            : w === 'L' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+            : 'bg-stone-100 text-stone-500 border border-stone-200'
+          }">${w === 'G' ? 'S' : w === 'L' ? 'I' : '·'}</span>`;
+          return (isYati ? '<span class="text-stone-400 font-bold mx-0.5">|</span>' : '') + badge;
+        }).join('');
+
+        return `
+          <article class="bg-white rounded-2xl border border-stone-200/90 p-5 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-serif-title text-lg font-bold text-stone-900">${m.name}</h3>
+                    <span class="font-deva text-sm text-amber-800 font-medium">${m.sa}</span>
+                  </div>
+                  <p class="text-xs text-stone-500 mt-0.5">${m.syllables} syllables / pāda · ${m.ganaFormula}</p>
+                </div>
+                <button type="button" onclick="playMeterPattern('${m.id}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold inline-flex items-center gap-1 transition">
+                  <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                  <span>Hear Beat</span>
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1 py-1">${dots}</div>
+
+              <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200/70 space-y-1.5">
+                <p class="font-deva text-sm sm:text-base text-stone-900 whitespace-pre-line leading-relaxed">${m.verse}</p>
+                <p class="text-xs text-stone-500 italic whitespace-pre-line">${m.iast}</p>
+              </div>
+
+              <p class="text-xs text-stone-600 leading-relaxed">${m.note}</p>
+            </div>
+
+            <div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+              <span class="text-[11px] text-stone-400">${m.source}</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openDrillForMeter('${m.id}')" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-medium inline-flex items-center gap-1 transition">
+                  <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                  <span>Drill Loop</span>
+                </button>
+                <button type="button" onclick="loadInLab('${m.id}')" class="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium inline-flex items-center gap-1 transition">
+                  <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+                  <span>Scan in Lab</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function playMeterPattern(meterId) {
+      const m = METERS.find(x => x.id === meterId);
+      if (!m) return;
+      const seq = m.exactPattern ? m.exactPattern.split('') : ['G','L','G','G','L','G','G','L'];
+      playPattern(seq);
+    }
+
+    function loadInLab(meterId) {
+      const m = METERS.find(x => x.id === meterId);
+      if (!m) return;
+      document.getElementById('verseInput').value = m.verse;
+      switchTab('lab');
+      runScansion();
+    }
+
+    // =========================================================================
+    // 6. SCANSION & RHYTHM LAB (TAB 3)
+    // =========================================================================
+    let lastScannedChips = [];
+    let lastScannedWeights = [];
+
+    function renderSamplePills() {
+      const box = document.getElementById('samplePills');
+      box.innerHTML = SAMPLES.map((s, idx) => `
+        <button type="button" onclick="loadSample(${idx})" class="px-2.5 py-1 rounded-lg border border-stone-200 bg-stone-50 hover:bg-amber-50 hover:border-amber-300 text-xs text-stone-700 font-medium transition">
+          ${s.label}
+        </button>
+      `).join('');
+    }
+
+    function loadSample(idx) {
+      document.getElementById('verseInput').value = SAMPLES[idx].text;
+      runScansion();
+    }
+
+    function runScansion() {
+      const raw = document.getElementById('verseInput').value.trim();
+      const allowPadanta = document.getElementById('padantaToggle').checked;
+      const out = document.getElementById('scansionResult');
+
+      if (!raw) {
+        out.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200 p-6 text-center text-sm text-stone-500">Enter a Sanskrit verse above to scan its meter.</div>`;
+        return;
+      }
+
+      const padas = splitIntoPadas(raw);
+      const scanned = padas.map(p => isDevaText(p) ? parseDevanagariPada(p) : parseIastPada(p)).filter(s => s.length > 0);
+
+      if (scanned.length === 0) {
+        out.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200 p-6 text-center text-sm text-stone-500">Could not detect Sanskrit syllables. Try Devanagari or IAST text.</div>`;
+        return;
+      }
+
+      const detection = detectMeterForPadas(scanned, allowPadanta);
+      const detectedHtml = detection && detection.confidence >= 60
+        ? `
+          <div class="bg-gradient-to-r from-amber-50 to-orange-50/60 border border-amber-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-amber-800">Detected Meter</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">${detection.confidence}% match</span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <h3 class="font-serif-title text-xl font-bold text-stone-900">${detection.meter.name}</h3>
+                <span class="font-deva text-base text-amber-900 font-semibold">${detection.meter.sa}</span>
+              </div>
+              <p class="text-xs text-stone-600">${detection.meter.syllables} syllables / pāda · ${detection.meter.ganaFormula}</p>
+            </div>
+            <div class="text-xs text-stone-600 max-w-sm">${detection.meter.note}</div>
+          </div>
+        `
+        : `
+          <div class="bg-white border border-stone-200 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-stone-500">Custom / Unlisted Meter</div>
+              <p class="text-sm text-stone-700 mt-0.5">Syllable counts: ${scanned.map(p => p.length).join(' / ')} per pāda</p>
+            </div>
+          </div>
+        `;
+
+      const padasHtml = scanned.map((syls, pIdx) => {
+        const effWeights = syls.map((s, idx) => (allowPadanta && idx === syls.length - 1 && s.weight === 'L') ? 'G' : s.weight);
+        const matras = effWeights.reduce((acc, w) => acc + (w === 'G' ? 2 : 1), 0);
+
+        const groups = [];
+        for (let i = 0; i < syls.length; i += 3) {
+          const slice = syls.slice(i, i + 3);
+          const pat = effWeights.slice(i, i + 3).join('');
+          const gLabel = slice.length === 3 ? getGanaName(pat) : pat.replace(/G/g, 'Ga').replace(/L/g, 'La');
+          groups.push({ slice, gLabel, startIdx: i });
+        }
+
+        const chipsHtml = groups.map(grp => `
+          <div class="inline-flex flex-col items-center bg-stone-50/90 border border-stone-200/80 rounded-xl px-2 py-1.5">
+            <div class="flex items-center gap-1">
+              ${grp.slice.map((s, offset) => {
+                const sIdx = grp.startIdx + offset;
+                const effW = effWeights[sIdx];
+                const padantaApplied = effW !== s.weight;
+                const reasonText = padantaApplied ? 'Short vowel at end of pāda (Pādānta-guru option)' : s.reason;
+                return `
+                  <button type="button" data-reason="${reasonText.replace(/"/g, '&quot;')}" data-syl="${s.text}" data-wt="${effW}"
+                    onclick="showChipTooltip(this)"
+                    class="syllable-chip lab-chip flex flex-col items-center px-2 py-1 rounded-lg border ${
+                      effW === 'G'
+                        ? 'bg-amber-50 border-amber-300 text-amber-950'
+                        : 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                    }">
+                    <span class="font-deva text-base font-medium leading-tight">${s.text}</span>
+                    <span class="text-[10px] font-bold mt-0.5 ${effW === 'G' ? 'text-amber-700' : 'text-emerald-700'}">${effW === 'G' ? 'S (G)' : 'I (L)'}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <span class="text-[10px] font-semibold text-stone-500 mt-1">${grp.gLabel}</span>
+          </div>
+        `).join('');
+
+        return `
+          <div class="bg-white rounded-2xl border border-stone-200/90 p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Pāda ${pIdx + 1}</span>
+              <div class="flex items-center gap-2 text-xs text-stone-600">
+                <span class="px-2 py-0.5 rounded bg-stone-100 font-medium">${syls.length} syllables</span>
+                <span class="px-2 py-0.5 rounded bg-stone-100 font-medium">${matras} mātrās</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-start gap-2">${chipsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      out.innerHTML = `
+        ${detectedHtml}
+        <div id="chipTooltip" class="hidden bg-stone-900 text-stone-100 rounded-xl px-4 py-2.5 text-xs sm:text-sm flex items-center justify-between gap-3">
+          <span id="chipTooltipText"></span>
+          <span id="chipTooltipWeight" class="font-mono font-bold text-amber-300 shrink-0"></span>
+        </div>
+        ${padasHtml}
+      `;
+
+      lastScannedChips = Array.from(document.querySelectorAll('.lab-chip'));
+      lastScannedWeights = lastScannedChips.map(el => el.getAttribute('data-wt'));
+    }
+
+    function showChipTooltip(btn) {
+      const box = document.getElementById('chipTooltip');
+      const txt = document.getElementById('chipTooltipText');
+      const wt = document.getElementById('chipTooltipWeight');
+      const syl = btn.getAttribute('data-syl');
+      const w = btn.getAttribute('data-wt');
+      const reason = btn.getAttribute('data-reason');
+      txt.innerHTML = `<strong class="font-deva text-base mr-1.5">${syl}</strong> — ${reason}`;
+      wt.textContent = w === 'G' ? 'Guru (2 beats)' : 'Laghu (1 beat)';
+      box.classList.remove('hidden');
+      playPattern([w]);
+    }
+
+    // =========================================================================
+    // 7. PRACTICE QUIZ (TAB 4)
+    // =========================================================================
+    let quizState = { mode: 'weight', score: 0, total: 0, streak: 0, current: null, answered: false };
+
+    const WEIGHT_QUESTIONS = [
+      { prompt: 'प्र', word: 'प्रदाय', highlight: 'प्र', ans: 'L', exp: 'प्र has a short vowel अ; a conjunct at the START of a syllable does not make that syllable Guru.' },
+      { prompt: 'प', word: 'परिपूर्ण', highlight: 'प', ans: 'L', exp: 'प has a short vowel अ and is followed by a single consonant र.' },
+      { prompt: 'पू', word: 'परिपूर्ण', highlight: 'पू', ans: 'G', exp: 'पू has a long vowel ऊ (plus it precedes conjunct र्ण) — definitely Guru!' },
+      { prompt: 'क', word: 'कल्पतरु', highlight: 'क', ans: 'G', exp: 'Even though क has short अ, it is followed by the conjunct ल्प, making it Guru.' },
+      { prompt: 'कं', word: 'कंसचाणूर', highlight: 'कं', ans: 'G', exp: 'Anusvāra (ं) always makes a syllable Guru.' },
+      { prompt: 'दे', word: 'देवकी', highlight: 'दे', ans: 'G', exp: 'The vowel ए (e) in Sanskrit is always long (2 mātrās), so दे is Guru.' },
+      { prompt: 'सु', word: 'वसुदेव', highlight: 'सु', ans: 'L', exp: 'सु has a short उ and precedes single consonant द.' },
+      { prompt: 'तः', word: 'यतितः', highlight: 'तः', ans: 'G', exp: 'Visarga (ः) makes the syllable Guru.' }
+    ];
+
+    function nextQuestion() {
+      quizState.answered = false;
+      const card = document.getElementById('quizCard');
+
+      if (quizState.mode === 'weight') {
+        const q = WEIGHT_QUESTIONS[Math.floor(Math.random() * WEIGHT_QUESTIONS.length)];
+        quizState.current = q;
+        card.innerHTML = `
+          <div class="space-y-1">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-800">Syllable Weight</span>
+            <p class="text-sm text-stone-600">In the word <span class="font-deva text-lg font-semibold text-stone-900 mx-1">${q.word}</span>, is the syllable <span class="font-deva text-xl font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded">${q.highlight}</span> Laghu or Guru?</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <button type="button" onclick="answerQuiz('L')" class="quiz-opt p-3.5 rounded-xl border border-stone-300 bg-white hover:bg-emerald-50 hover:border-emerald-400 font-semibold text-sm transition">I · Laghu (1 beat)</button>
+            <button type="button" onclick="answerQuiz('G')" class="quiz-opt p-3.5 rounded-xl border border-stone-300 bg-white hover:bg-amber-50 hover:border-amber-400 font-semibold text-sm transition">S · Guru (2 beats)</button>
+          </div>
+          <div id="quizFeedback" class="hidden pt-2"></div>
+        `;
+      } else if (quizState.mode === 'gana') {
+        const g = GANAS[Math.floor(Math.random() * GANAS.length)];
+        const others = GANAS.filter(x => x.code !== g.code).sort(() => Math.random() - 0.5).slice(0, 3);
+        const opts = [g, ...others].sort(() => Math.random() - 0.5);
+        quizState.current = { ans: g.code, exp: `${g.name} is ${g.pattern} (${g.desc}), from "${g.mnemonic}".` };
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-800">Identify the Gaṇa</span>
+              <p class="text-sm text-stone-600 mt-1">Which Gaṇa has the pattern <span class="font-mono font-bold text-base text-stone-900 bg-white px-2.5 py-0.5 rounded border border-stone-300">${g.pattern}</span>?</p>
+            </div>
+            <button type="button" onclick="playPattern('${g.pattern}'.split(''))" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold inline-flex items-center gap-1">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Hear Pattern
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            ${opts.map(o => `
+              <button type="button" onclick="answerQuiz('${o.code}')" class="quiz-opt p-3 rounded-xl border border-stone-300 bg-white hover:bg-amber-50 hover:border-amber-400 font-semibold text-sm text-left transition">
+                ${o.name} <span class="block text-xs font-normal text-stone-500">${o.desc}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="quizFeedback" class="hidden pt-2"></div>
+        `;
+      } else {
+        const pool = METERS.filter(m => m.exactPattern);
+        const m = pool[Math.floor(Math.random() * pool.length)];
+        const others = pool.filter(x => x.id !== m.id).sort(() => Math.random() - 0.5).slice(0, 3);
+        const opts = [m, ...others].sort(() => Math.random() - 0.5);
+        const firstLine = m.verse.split('\n')[0];
+        quizState.current = { ans: m.id, exp: `${m.name} (${m.syllables} syllables/pāda): ${m.ganaFormula}.` };
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-1">
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-800">Identify the Meter</span>
+              <p class="font-deva text-lg font-semibold text-stone-900">${firstLine}</p>
+            </div>
+            <button type="button" onclick="playMeterPattern('${m.id}')" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold inline-flex items-center gap-1">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Hear Rhythm
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            ${opts.map(o => `
+              <button type="button" onclick="answerQuiz('${o.id}')" class="quiz-opt p-3 rounded-xl border border-stone-300 bg-white hover:bg-amber-50 hover:border-amber-400 font-semibold text-sm text-left transition">
+                ${o.name} <span class="font-deva text-amber-800 ml-1">${o.sa}</span>
+                <span class="block text-xs font-normal text-stone-500">${o.syllables} syllables · ${o.ganaFormula}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div id="quizFeedback" class="hidden pt-2"></div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function answerQuiz(choice) {
+      if (quizState.answered) return;
+      quizState.answered = true;
+      quizState.total += 1;
+      const correct = choice === quizState.current.ans;
+      if (correct) {
+        quizState.score += 1;
+        quizState.streak += 1;
+      } else {
+        quizState.streak = 0;
+      }
+
+      document.getElementById('quizScore').textContent = quizState.score;
+      document.getElementById('quizTotal').textContent = quizState.total;
+      document.getElementById('quizStreak').textContent = quizState.streak;
+
+      const fb = document.getElementById('quizFeedback');
+      fb.classList.remove('hidden');
+      fb.innerHTML = `
+        <div class="p-3.5 rounded-xl border ${correct ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-red-50 border-red-200 text-red-900'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm">
+            <strong>${correct ? 'Correct!' : 'Not quite.'}</strong> ${quizState.current.exp}
+          </div>
+          <button type="button" onclick="nextQuestion()" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition">Next Question →</button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7B. RHYTHM DRILL (REPEATING LOOP ENGINE)
+    // =========================================================================
+    let drillState = {
+      running: false,
+      soundOn: true,
+      loopTimer: null,
+      beatTimers: [],
+      cyclesDone: 0
+    };
+
+    function stopDrill() {
+      drillState.running = false;
+      if (drillState.loopTimer) {
+        clearTimeout(drillState.loopTimer);
+        drillState.loopTimer = null;
+      }
+      drillState.beatTimers.forEach(t => clearTimeout(t));
+      drillState.beatTimers = [];
+      document.querySelectorAll('.drill-chip.active-beat').forEach(el => el.classList.remove('active-beat'));
+      const startBtn = document.getElementById('startDrillBtn');
+      const stopBtn = document.getElementById('stopDrillBtn');
+      if (startBtn) startBtn.classList.remove('opacity-60');
+      if (stopBtn) {
+        stopBtn.classList.add('hidden');
+        stopBtn.classList.remove('inline-flex');
+      }
+    }
+
+    function getDrillPadas() {
+      const meterId = document.getElementById('drillMeterSelect').value;
+      const m = METERS.find(x => x.id === meterId) || METERS[0];
+      const anustubhWrap = document.getElementById('drillAnustubhModeWrap');
+      anustubhWrap.classList.toggle('hidden', m.id !== 'anustubh');
+
+      const rawPadas = splitIntoPadas(m.verse);
+      let selectedPadas = rawPadas;
+      if (m.id === 'anustubh') {
+        const mode = document.getElementById('drillAnustubhMode').value;
+        if (mode === 'odd') selectedPadas = [rawPadas[0]];
+        else if (mode === 'even') selectedPadas = [rawPadas[1]];
+      }
+
+      return {
+        meter: m,
+        padas: selectedPadas.map((pText, idx) => {
+          const syls = parseDevanagariPada(pText);
+          const weights = syls.map((s, i) => {
+            if (m.exactPattern && m.exactPattern[i]) return m.exactPattern[i];
+            if (i === syls.length - 1 && s.weight === 'L') return 'G';
+            return s.weight;
+          });
+          return { pText, syls, weights, idx };
+        })
+      };
+    }
+
+    function renderDrillStage() {
+      const { meter, padas } = getDrillPadas();
+      const stage = document.getElementById('drillStage');
+
+      stage.innerHTML = `
+        <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="font-serif-title font-bold text-stone-900">${meter.name}</span>
+            <span class="font-deva text-sm text-amber-900 font-semibold ml-1.5">${meter.sa}</span>
+            <span class="text-xs text-stone-600 block sm:inline sm:ml-2">· ${meter.ganaFormula}</span>
+          </div>
+          <span class="text-xs font-medium text-amber-900">Chant cue: <strong>ल (la)</strong> = 1 beat · <strong>गा (gā)</strong> = 2 beats</span>
+        </div>
+        ${meter.id === 'anustubh' ? `
+          <div class="bg-white border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-stone-700 leading-relaxed">
+            <strong class="text-amber-900">What does "Free 1–4" mean?</strong> In <em>Anuṣṭubh</em>, syllables 1–4 (and 8) can be almost any mix of Laghu and Guru—for example, <span class="font-deva font-semibold">वसुदेव</span> (<code>I I S I</code>) and <span class="font-deva font-semibold">शुक्लाम्बर</span> (<code>S S I I</code>) both work. Only the <strong>outlined syllables 5–7</strong> are locked (<span class="font-semibold">5th = I, 6th = S, 7th = S</span> in odd pādas; <span class="font-semibold">I</span> in even pādas).
+          </div>
+        ` : ''}
+        ${padas.map((p, pIdx) => `
+          <div class="bg-white rounded-2xl border border-stone-200/90 p-4 sm:p-5 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Pāda ${pIdx + 1}</span>
+              <span class="text-xs text-stone-500 font-mono">${p.weights.map(w => w === 'G' ? 'S' : 'I').join(' ')}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${p.syls.map((s, sIdx) => {
+                const w = p.weights[sIdx];
+                const isAnuKey = meter.id === 'anustubh' && (sIdx === 4 || sIdx === 5 || sIdx === 6);
+                return `
+                  <div class="syllable-chip drill-chip flex flex-col items-center px-2.5 py-1.5 rounded-xl border ${
+                    w === 'G'
+                      ? 'bg-amber-50 border-amber-300 text-amber-950'
+                      : 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                  } ${isAnuKey ? 'ring-1 ring-amber-500/70' : ''}">
+                    <span class="font-deva text-base font-semibold leading-tight">${s.text}</span>
+                    <span class="text-[11px] font-bold mt-0.5 ${w === 'G' ? 'text-amber-800' : 'text-emerald-800'}">${w === 'G' ? 'S · गा' : 'I · ल'}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    function runOneDrillCycle(maxLoops) {
+      if (!drillState.running) return;
+      const { padas } = getDrillPadas();
+      const chips = Array.from(document.querySelectorAll('.drill-chip'));
+      const bpm = Number(document.getElementById('drillBpmSlider').value) || 96;
+      const matraSec = 60 / bpm / 1.4;
+
+      drillState.cyclesDone += 1;
+      const badge = document.getElementById('drillCycleBadge');
+      badge.textContent = maxLoops === 0
+        ? `Looping · Cycle ${drillState.cyclesDone} (∞)`
+        : `Looping · Cycle ${drillState.cyclesDone} of ${maxLoops}`;
+
+      if (drillState.soundOn) ensureAudio();
+
+      let elapsedMs = 0;
+      let chipIndex = 0;
+
+      padas.forEach((p) => {
+        p.weights.forEach((w) => {
+          const isG = w === 'G';
+          const durSec = isG ? matraSec * 2 : matraSec;
+          const curIdx = chipIndex;
+          const t = setTimeout(() => {
+            if (!drillState.running) return;
+            chips.forEach(c => c.classList.remove('active-beat'));
+            if (chips[curIdx]) {
+              chips[curIdx].classList.add('active-beat');
+            }
+            if (drillState.soundOn) playTone(isG, durSec);
+          }, elapsedMs);
+          drillState.beatTimers.push(t);
+          elapsedMs += durSec * 1000;
+          chipIndex++;
+        });
+        // Brief breath pause between padas
+        elapsedMs += matraSec * 800;
+      });
+
+      drillState.loopTimer = setTimeout(() => {
+        if (!drillState.running) return;
+        if (maxLoops > 0 && drillState.cyclesDone >= maxLoops) {
+          stopDrill();
+          badge.textContent = `Completed ${maxLoops}× loops!`;
+          return;
+        }
+        runOneDrillCycle(maxLoops);
+      }, elapsedMs);
+    }
+
+    function startDrill() {
+      stopPlayback();
+      stopDrill();
+      renderDrillStage();
+      drillState.running = true;
+      drillState.cyclesDone = 0;
+      const maxLoops = Number(document.getElementById('drillRepeatCount').value) || 0;
+
+      document.getElementById('startDrillBtn').classList.add('opacity-60');
+      const stopBtn = document.getElementById('stopDrillBtn');
+      stopBtn.classList.remove('hidden');
+      stopBtn.classList.add('inline-flex');
+
+      runOneDrillCycle(maxLoops);
+    }
+
+    function openDrillForMeter(meterId) {
+      document.getElementById('drillMeterSelect').value = meterId;
+      switchTab('drill');
+      renderDrillStage();
+    }
+
+    // =========================================================================
+    // 8. TAB SWITCHING & EVENT WIRING
+    // =========================================================================
+    function switchTab(tabId) {
+      stopPlayback();
+      stopDrill();
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.setAttribute('aria-selected', b.getAttribute('data-tab') === tabId ? 'true' : 'false');
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('hidden', p.id !== `tab-${tabId}`);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      renderFoundations();
+      renderLibrary('all');
+      renderSamplePills();
+      runScansion();
+      nextQuestion();
+
+      // Populate Drill Meter Select
+      const drillSel = document.getElementById('drillMeterSelect');
+      drillSel.innerHTML = METERS.map(m => `<option value="${m.id}">${m.name} (${m.syllables} syl)</option>`).join('');
+      renderDrillStage();
+
+      drillSel.addEventListener('change', () => { stopDrill(); renderDrillStage(); });
+      document.getElementById('drillAnustubhMode').addEventListener('change', () => { stopDrill(); renderDrillStage(); });
+      document.getElementById('startDrillBtn').addEventListener('click', startDrill);
+      document.getElementById('stopDrillBtn').addEventListener('click', () => {
+        stopDrill();
+        document.getElementById('drillCycleBadge').textContent = `Paused · ${drillState.cyclesDone} loops`;
+      });
+      document.getElementById('drillSoundToggle').addEventListener('click', () => {
+        drillState.soundOn = !drillState.soundOn;
+        document.getElementById('drillSoundLabel').textContent = drillState.soundOn ? 'Sound: On' : 'Sound: Visual Only';
+      });
+      const drillBpm = document.getElementById('drillBpmSlider');
+      drillBpm.addEventListener('input', () => {
+        document.getElementById('drillBpmVal').textContent = `${drillBpm.value} BPM`;
+        document.getElementById('globalBpm').value = drillBpm.value;
+        document.getElementById('globalBpmVal').textContent = drillBpm.value;
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      document.getElementById('syllableTestInput').addEventListener('input', updateSyllableTester);
+      document.getElementById('syllableTestPlayBtn').addEventListener('click', () => {
+        const syls = updateSyllableTester();
+        if (syls.length > 0) playPattern(syls.map(s => s.weight));
+      });
+
+      document.getElementById('tanpuraToggle').addEventListener('click', toggleTanpura);
+
+      const bpmInput = document.getElementById('globalBpm');
+      bpmInput.addEventListener('input', () => {
+        document.getElementById('globalBpmVal').textContent = bpmInput.value;
+      });
+
+      document.getElementById('playMnemonicBtn').addEventListener('click', () => {
+        const mnCells = Array.from(document.querySelectorAll('.mn-cell'));
+        const weights = MNEMONIC.map(m => m.wt);
+        playPattern(weights, mnCells);
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.remove('bg-amber-800', 'text-white');
+            b.classList.add('bg-stone-100', 'text-stone-700');
+          });
+          btn.classList.add('bg-amber-800', 'text-white');
+          btn.classList.remove('bg-stone-100', 'text-stone-700');
+          renderLibrary(btn.getAttribute('data-filter'));
+        });
+      });
+
+      document.getElementById('analyzeBtn').addEventListener('click', runScansion);
+      document.getElementById('padantaToggle').addEventListener('change', runScansion);
+
+      document.getElementById('playLabBtn').addEventListener('click', () => {
+        if (lastScannedWeights.length === 0) runScansion();
+        const stopBtn = document.getElementById('stopLabBtn');
+        stopBtn.classList.remove('hidden');
+        stopBtn.classList.add('inline-flex');
+        document.getElementById('playLabLabel').textContent = 'Playing...';
+        playPattern(lastScannedWeights, lastScannedChips);
+      });
+
+      document.getElementById('stopLabBtn').addEventListener('click', stopPlayback);
+
+      document.querySelectorAll('.qmode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.qmode-btn').forEach(b => {
+            b.classList.remove('bg-amber-800', 'text-white');
+            b.classList.add('bg-stone-100', 'text-stone-700');
+          });
+          btn.classList.add('bg-amber-800', 'text-white');
+          btn.classList.remove('bg-stone-100', 'text-stone-700');
+          quizState.mode = btn.getAttribute('data-qmode');
+          nextQuestion();
+        });
+      });
+    });
+  </script>
+</body>
+</html>
