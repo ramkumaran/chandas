@@ -186,10 +186,10 @@
         <div class="bg-white rounded-2xl border border-emerald-200/90 p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-base">I</span>
+              <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-base">L</span>
               <div>
                 <h3 class="font-semibold text-stone-900">Laghu (लघु) — Light Syllable</h3>
-                <p class="text-xs text-emerald-700 font-medium">1 Mātrā (1 beat) · Short duration</p>
+                <p class="text-xs text-emerald-700 font-medium">1 Mātrā (1 beat) · Traditional mark: |</p>
               </div>
             </div>
             <button type="button" onclick="playPattern(['L'])" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-medium inline-flex items-center gap-1 transition">
@@ -206,10 +206,10 @@
         <div class="bg-white rounded-2xl border border-amber-200/90 p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
-              <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-900 font-bold flex items-center justify-center text-base">S</span>
+              <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-900 font-bold flex items-center justify-center text-base">G</span>
               <div>
                 <h3 class="font-semibold text-stone-900">Guru (गुरु) — Heavy Syllable</h3>
-                <p class="text-xs text-amber-800 font-medium">2 Mātrās (2 beats) · Double duration</p>
+                <p class="text-xs text-amber-800 font-medium">2 Mātrās (2 beats) · Traditional mark: ऽ</p>
               </div>
             </div>
             <button type="button" onclick="playPattern(['G'])" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 hover:bg-amber-100 text-xs font-medium inline-flex items-center gap-1 transition">
@@ -241,7 +241,13 @@
           <div class="space-y-1.5 max-w-2xl">
             <h3 class="font-serif-title text-xl font-bold text-stone-900">The 8 Gaṇas (अष्टगणाः) &amp; The Master Mnemonic</h3>
             <p class="text-sm text-stone-600 leading-relaxed">
-              A <strong>Gaṇa</strong> is a 3-syllable rhythmic building block. Because each syllable can be <em>Laghu</em> (<code>I</code>) or <em>Guru</em> (<code>S</code>), there are <strong>2 × 2 × 2 = 8 possible triplets</strong>. Instead of memorizing 14 or 19 individual beats, Sanskrit poets compress a meter into a short Gaṇa formula (like <code>Ta-Ta-Ja-Ga-Ga</code>, where single leftover syllables are written as <strong>La</strong> = Laghu and <strong>Ga</strong> = Guru).
+              A <strong>Gaṇa</strong> is a 3-syllable rhythmic group (like a 3-note bar in music). Since each syllable is either <em>Laghu</em> (<code>L</code>) or <em>Guru</em> (<code>G</code>), there are <strong>exactly 8 possible 3-syllable patterns</strong> (<code>LLL</code>, <code>LLG</code>, <code>LGL</code>, <code>LGG</code>, <code>GLL</code>, <code>GLG</code>, <code>GGL</code>, <code>GGG</code>)—each given a 1-letter name.
+            </p>
+            <p class="text-sm text-stone-600 leading-relaxed">
+              <strong>What are they for?</strong> Longer meters lock every syllable in a line—for example, <em>Vasantatilakā</em> has 14 syllables per line (<code>G G L · G L L · L G L · L G L · G G</code>) and <em>Śārdūlavikrīḍita</em> has 19. Instead of memorizing 14 or 19 separate <code>L</code>/<code>G</code> marks, Gaṇas let you compress the whole line into a short code like <code>Ta · Bha · Ja · Ja · Ga · Ga</code> (four 3-syllable triplets plus two leftover single syllables, written <strong>La</strong> = Laghu, <strong>Ga</strong> = Guru).
+            </p>
+            <p class="text-xs sm:text-sm text-stone-600 leading-relaxed bg-stone-50 border border-stone-200/80 rounded-xl p-3">
+              <strong>Gaṇas in Anuṣṭubh:</strong> Take the 8-syllable line <span class="font-deva font-semibold">वसुदेवसुतं देवं</span> (<code>L L G · L L G · G G</code>) → <strong>Sa</strong> (<code>व-सु-दे</code>) + <strong>Sa</strong> (<code>व-सु-तं</code>) + <strong>Ga · Ga</strong> (<code>दे-वं</code>). Because syllables 1–4 are flexible in Anuṣṭubh, another line like <span class="font-deva font-semibold">शुक्लाम्बरधरं विष्णुं</span> opens with <strong>Ta-gaṇa</strong> (<code>G G L</code>) instead—so Anuṣṭubh isn't named by one fixed Gaṇa formula, whereas strict meters are.
             </p>
             <p class="text-xs text-stone-500">
               <strong>How the 10-syllable sūtra works:</strong> Pick any of the first 8 letters in <span class="font-deva font-semibold text-amber-900">यमाताराजभानसलगाम्</span> and read <em>that syllable + the next 2</em>—their weights give you that Gaṇa! (The final <strong>ल</strong> and <strong>गाम्</strong> complete the last two triplets.)
@@ -271,12 +277,23 @@
       <div class="bg-white rounded-2xl border border-stone-200/90 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="font-serif-title text-xl font-bold text-stone-900">Classical Sanskrit Meters (छन्दोमाला)</h2>
-          <p class="text-sm text-stone-600">Explore 9 foundational <em>vṛttas</em>, hear their rhythmic cadence, or load any verse into the Scansion Lab.</p>
+          <p class="text-sm text-stone-600">Explore 14 foundational Vedic &amp; Classical <em>vṛttas</em> tagged by their Chandas class (Gāyatrī, Paṅkti, Triṣṭubh, Jagatī, etc.).</p>
         </div>
         <div class="flex flex-wrap gap-1.5" id="meterFilters">
-          <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-800 text-white">All (9)</button>
+          <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-800 text-white">All (14)</button>
           <button type="button" data-filter="short" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-700 hover:bg-stone-200">8–12 Syllables</button>
           <button type="button" data-filter="long" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-700 hover:bg-stone-200">14–19 Syllables</button>
+        </div>
+      </div>
+
+      <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-stone-700 leading-relaxed grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <strong class="text-amber-950">Why 14 meters here when there are hundreds?</strong>
+          <p class="mt-1">Classical treatises like Pingala’s <em>Chandaḥśāstra</em> and <em>Vṛttaratnākara</em> catalog <strong>hundreds of <em>vṛttas</em></strong> (a 10-syllable line alone has 1,024 theoretical <code>L</code>/<code>G</code> combinations). These 14 are the most widely chanted foundational meters across epics, stotras, and kāvya.</p>
+        </div>
+        <div>
+          <strong class="text-amber-950">Vedic vs. Classical (Laukika) Meters:</strong>
+          <p class="mt-1"><strong>Vedic meters</strong> (<em>Gāyatrī</em> 24, <em>Uṣṇik</em> 28, <em>Anuṣṭubh</em> 32, <em>Bṛhatī</em> 36, <em>Paṅkti</em> 40, <em>Triṣṭubh</em> 44, <em>Jagatī</em> 48) are grouped primarily by <strong>total syllable count</strong> with flexible internal weights. <strong>Classical meters</strong> reuse those same names as <em>size classes</em> (e.g., 11-syllable meters belong to the <em>Triṣṭubh</em> class) and lock every syllable into a strict <em>Gaṇa</em> pattern.</p>
         </div>
       </div>
 
@@ -486,6 +503,7 @@
     const METERS = [
       {
         id: 'anustubh',
+        chandasClass: 'Anuṣṭubh (8 syl/pāda)',
         name: 'Anuṣṭubh (Śloka)',
         sa: 'अनुष्टुभ्',
         syllables: 8,
@@ -496,10 +514,11 @@
         source: 'Kṛṣṇa Stuti (Vāgdhenu Sample)',
         verse: 'वसुदेवसुतं देवं कंसचाणूरमर्दनम् ।\nदेवकीपरमानन्दं कृष्णं वन्दे जगद्गुरुम् ॥',
         iast: 'vasudevasutaṃ devaṃ kaṃsacāṇūramardanam |\ndevakīparamānandaṃ kṛṣṇaṃ vande jagadgurum ||',
-        note: 'The most ubiquitous epic meter (Gītā, Rāmāyaṇa, Mahābhārata). "Free 1–4" means the first 4 syllables (and the 8th) can be almost any mix of Laghu and Guru—e.g., वसुदेव (I I S I) and शुक्लाम्बर (S S I I) are both valid. The meter locks only at syllables 5–7: 5th is Laghu (I), 6th is Guru (S), and 7th is Guru (S) in odd pādas (1, 3) or Laghu (I) in even pādas (2, 4).'
+        note: 'The most ubiquitous epic meter (Gītā, Rāmāyaṇa, Mahābhārata). "Free 1–4" means the first 4 syllables (and the 8th) can be almost any mix of Laghu and Guru—e.g., वसुदेव (L L G L) and शुक्लाम्बर (G G L L) are both valid. The meter locks only at syllables 5–7: 5th is Laghu (L), 6th is Guru (G), and 7th is Guru (G) in odd pādas (1, 3) or Laghu (L) in even pādas (2, 4).'
       },
       {
         id: 'indravajra',
+        chandasClass: 'Triṣṭubh Class (11 syl/pāda)',
         name: 'Indravajrā',
         sa: 'इन्द्रवज्रा',
         syllables: 11,
@@ -514,6 +533,7 @@
       },
       {
         id: 'upendravajra',
+        chandasClass: 'Triṣṭubh Class (11 syl/pāda)',
         name: 'Upendravajrā',
         sa: 'उपेन्द्रवज्रा',
         syllables: 11,
@@ -528,6 +548,7 @@
       },
       {
         id: 'vamsastha',
+        chandasClass: 'Jagatī Class (12 syl/pāda)',
         name: 'Vaṃśastha',
         sa: 'वंशस्थ',
         syllables: 12,
@@ -542,6 +563,7 @@
       },
       {
         id: 'drutavilambita',
+        chandasClass: 'Jagatī Class (12 syl/pāda)',
         name: 'Drutavilambita',
         sa: 'द्रुतविलम्बित',
         syllables: 12,
@@ -556,6 +578,7 @@
       },
       {
         id: 'vasantatilaka',
+        chandasClass: 'Śakvarī Class (14 syl/pāda)',
         name: 'Vasantatilakā',
         sa: 'वसन्ततिलका',
         syllables: 14,
@@ -570,6 +593,7 @@
       },
       {
         id: 'malini',
+        chandasClass: 'Atiśakvarī Class (15 syl/pāda)',
         name: 'Mālinī',
         sa: 'मालिनी',
         syllables: 15,
@@ -584,6 +608,7 @@
       },
       {
         id: 'mandakranta',
+        chandasClass: 'Atyaṣṭi Class (17 syl/pāda)',
         name: 'Mandākrāntā',
         sa: 'मन्दाक्रान्ता',
         syllables: 17,
@@ -598,6 +623,7 @@
       },
       {
         id: 'sardulavikridita',
+        chandasClass: 'Atidhṛti Class (19 syl/pāda)',
         name: 'Śārdūlavikrīḍita',
         sa: 'शार्दूलविक्रीडित',
         syllables: 19,
@@ -609,6 +635,81 @@
         verse: 'जन्माद्यस्य यतोऽन्वयादितरतश्चार्थेष्वभिज्ञः स्वराट्\nतेने ब्रह्म हृदा य आदिकवये मुह्यन्ति यं सूरयः ।\nतेजोवारिमृदां यथा विनिमयो यत्र त्रिसर्गो मृषा\nधाम्ना स्वेन सदा निरस्तकुहकं सत्यं परं धीमहि ॥',
         iast: 'janmādyasya yato\'nvayāditarataścārtheṣvabhijñaḥ svarāṭ\ntene brahma hṛdā ya ādikavaye muhyanti yaṃ sūrayaḥ |\ntejovārimṛdāṃ yathā vinimayo yatra trisargo mṛṣā\ndhāmnā svena sadā nirastakuhakaṃ satyaṃ paraṃ dhīmahi ||',
         note: '"Tiger\'s Play": grand 19-syllable meter with a commanding caesura at syllable 12.'
+      },
+      {
+        id: 'gayatri',
+        chandasClass: 'Vedic Gāyatrī (3 × 8 = 24 syl)',
+        name: 'Gāyatrī (Vedic)',
+        sa: 'गायत्री',
+        syllables: 8,
+        category: 'short',
+        yati: [8],
+        ganaFormula: '3 pādas of 8 syllables (Vedic Chandas)',
+        exactPattern: 'GGGGLLLL',
+        source: 'Ṛgveda 3.62.10 (Gāyatrī Mantra)',
+        verse: 'तत्सवितुर्वरेणियं\nभर्गो देवस्य धीमहि ।\nधियो यो नः प्रचोदयात् ॥',
+        iast: 'tatsaviturvareṇiyaṃ\nbhargo devasya dhīmahi |\ndhiyo yo naḥ pracodayāt ||',
+        note: 'Classic 24-syllable Vedic meter (3 pādas × 8 syllables). Note: in Vedic chanting, वरेण्यं is pronounced as 4 syllables (va-re-ṇi-yam) to complete 8 syllables in pāda 1.'
+      },
+      {
+        id: 'suddhavirat',
+        chandasClass: 'Paṅkti Class (10 syl/pāda)',
+        name: 'Śuddhavirāṭ (Paṅkti)',
+        sa: 'शुद्धविराट् (पङ्क्ति)',
+        syllables: 10,
+        category: 'short',
+        yati: [10],
+        ganaFormula: 'Ma · Sa · Ja · Ga',
+        exactPattern: 'GGGLLGLGLG',
+        source: 'Vṛttaratnākara 3.10.1',
+        verse: 'मातः पर्वतपुत्रि शारदे\nत्वत्पादौ परिपूज्य भक्तितः ।\nके वा नो कवयन्ति साध्वत-\nस्त्वन्मूलं सुधियां धियः श्रियः ॥',
+        iast: 'mātaḥ parvataputri śārade\ntvatpādau paripūjya bhaktitaḥ |\nke vā no kavayanti sādhvata-\nstvanmūlaṃ sudhiyāṃ dhiyaḥ śriyaḥ ||',
+        note: 'Representative classical meter of the 10-syllable Paṅkti class (Ma-Sa-Ja-Ga). In Vedic prosody, Paṅkti refers to a 40-syllable stanza (5 × 8 or 4 × 10).'
+      },
+      {
+        id: 'bhujangaprayata',
+        chandasClass: 'Jagatī Class (12 syl/pāda)',
+        name: 'Bhujaṅgaprayāta',
+        sa: 'भुजङ्गप्रयात',
+        syllables: 12,
+        category: 'short',
+        yati: [12],
+        ganaFormula: 'Ya · Ya · Ya · Ya',
+        exactPattern: 'LGGLGGLGGLGG',
+        source: 'Śrī Śaṅkarācārya — Subrahmaṇya Bhujaṅgam',
+        verse: 'मयूराधिरूढं महावाक्यगूढं\nमनोहारिदेहं महच्चित्तगेहम् ।\nमहीदेवदेवं महावेदभावं\nमहादेवबालं भजे लोकपालम् ॥',
+        iast: 'mayūrādhirūḍhaṃ mahāvākyagūḍhaṃ\nmanohāridehaṃ mahaccittageham |\nmahīdevadevaṃ mahāvedabhāvaṃ\nmahādevabālaṃ bhaje lokapālam ||',
+        note: '"Serpent-glide" (12 syllables, Jagatī class): four consecutive Ya-gaṇas (I S S) create a hypnotic, swaying rhythm.'
+      },
+      {
+        id: 'sikharini',
+        chandasClass: 'Atyaṣṭi Class (17 syl/pāda)',
+        name: 'Śikhariṇī',
+        sa: 'शिखरिणी',
+        syllables: 17,
+        category: 'long',
+        yati: [6, 17],
+        ganaFormula: 'Ya · Ma · Na · Sa · Bha · La · Ga (Yati: 6 + 11)',
+        exactPattern: 'LGGGGGLLLLLGGLLG',
+        source: 'Saundarya Laharī 1',
+        verse: 'शिवः शक्त्या युक्तो यदि भवति शक्तः प्रभवितुं\nन चेदेवं देवो न खलु कुशलः स्पन्दितुमपि ।\nअतस्त्वामाराध्यां हरिहरविरिञ्चादिभिरपि\nप्रणन्तुं स्तोतुं वा कथमकृतपुण्यः प्रभवति ॥',
+        iast: 'śivaḥ śaktyā yukto yadi bhavati śaktaḥ prabhavituṃ\nna cedevaṃ devo na khalu kuśalaḥ spanditumapi |\natastvāmārādhyāṃ hariharaviriñcādibhirapi\npraṇantuṃ stotuṃ vā kathamakṛtapuṇyaḥ prabhavati ||',
+        note: '17-syllable Atyaṣṭi meter with a crisp pause after syllable 6 (Ya-Ma) before cascading through Na-Sa-Bha-La-Ga.'
+      },
+      {
+        id: 'sragdhara',
+        chandasClass: 'Prakṛti Class (21 syl/pāda)',
+        name: 'Sragdharā',
+        sa: 'स्रग्धरा',
+        syllables: 21,
+        category: 'long',
+        yati: [7, 14, 21],
+        ganaFormula: 'Ma · Ra · Bha · Na · Ya · Ya · Ya (Yati: 7 + 7 + 7)',
+        exactPattern: 'GGGGLGGLLLLLLGGLGGLGG',
+        source: 'Classical Prakṛti Stuti',
+        verse: 'क्रोधेद्धैर्दृष्टिपातैस्त्रिभिरुपशमिता वह्नयोऽमी त्रयोऽपि\nत्रासार्ता ऋत्विजोऽधश्चपलगणहृतोष्णीषपट्टाः पतन्ति ।\nदक्षः स्तौत्यस्य पत्नी विलपति करुणं विद्रुतं चापि देवैः\nशंसन्नित्यात्तहासो मखमथनविधौ पातु देव्यै शिवो वः ॥',
+        iast: "krodheddhairdṛṣṭipātaistribhirupaśamitā vahnayo'mī trayo'pi\ntrāsārtā ṛtvijo'dhaścapalagaṇahṛtoṣṇīṣapaṭṭāḥ patanti |\ndakṣaḥ stautyasya patnī vilapati karuṇaṃ vidrutaṃ cāpi devaiḥ\nśaṃsannityāttahāso makhamathanavidhau pātu devyai śivo vaḥ ||",
+        note: '"Garland-bearer" (21 syllables/pāda, Prakṛti class): balanced in three 7-syllable waves with pauses at 7 and 14.'
       }
     ];
 
@@ -1105,7 +1206,7 @@
       const badge = document.getElementById('ruleInspectorBadge');
       title.textContent = `${syl} — ${weight === 'G' ? 'Guru (गुरु)' : 'Laghu (लघु)'}`;
       desc.textContent = rule;
-      badge.textContent = weight === 'G' ? 'S · 2 Mātrās' : 'I · 1 Mātrā';
+      badge.textContent = weight === 'G' ? 'G · 2 Mātrās' : 'L · 1 Mātrā';
       playPattern([weight]);
     }
 
@@ -1224,14 +1325,14 @@
       lBox.innerHTML = LAGHU_EXAMPLES.map(ex => `
         <button type="button" onclick="inspectRule('${ex.syl}', 'L', '${ex.rule.replace(/'/g, "\\'")}')"
           class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-deva text-base font-semibold transition">
-          ${ex.syl} <span class="font-sans text-[11px] font-bold text-emerald-700 ml-1">I</span>
+          ${ex.syl} <span class="font-sans text-[11px] font-bold text-emerald-700 ml-1">L</span>
         </button>
       `).join('');
 
       gBox.innerHTML = GURU_EXAMPLES.map(ex => `
         <button type="button" onclick="inspectRule('${ex.syl}', 'G', '${ex.rule.replace(/'/g, "\\'")}')"
           class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-deva text-base font-semibold transition">
-          ${ex.syl} <span class="font-sans text-[11px] font-bold text-amber-700 ml-1">S</span>
+          ${ex.syl} <span class="font-sans text-[11px] font-bold text-amber-700 ml-1">G</span>
         </button>
       `).join('');
 
@@ -1240,7 +1341,7 @@
         <div data-mn-idx="${idx}" class="mn-cell syllable-chip flex flex-col items-center px-3 py-2 rounded-xl border border-amber-200/80 bg-white transition">
           <span class="font-deva text-lg font-bold text-stone-900">${m.syl}</span>
           <span class="text-[11px] text-stone-500">${m.iast}</span>
-          <span class="mt-1 text-[11px] font-bold px-1.5 py-0.5 rounded ${m.wt === 'G' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">${m.wt === 'G' ? 'S (G)' : 'I (L)'}</span>
+          <span class="mt-1 text-[11px] font-bold px-1.5 py-0.5 rounded ${m.wt === 'G' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">${m.wt === 'G' ? 'G' : 'L'}</span>
         </div>
       `).join('');
 
@@ -1272,7 +1373,7 @@
       });
 
       const matras = g.pattern.split('').reduce((sum, w) => sum + (w === 'G' ? 2 : 1), 0);
-      const patSymbols = g.pattern.split('').map(w => w === 'G' ? 'S' : 'I').join(' · ');
+      const patSymbols = g.pattern.split('').join(' · ');
       const box = document.getElementById('ganaExplainerBox');
       if (box) {
         box.innerHTML = `<strong>${g.name}</strong> = <span class="font-deva font-semibold">${g.mnemonic}</span> → <code>${patSymbols}</code> (${matras} mātrās · ${g.desc}) · Example: <span class="font-deva font-semibold">${g.ex}</span>`;
@@ -1296,7 +1397,7 @@
             w === 'G' ? 'bg-amber-100 text-amber-900 border border-amber-300'
             : w === 'L' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
             : 'bg-stone-100 text-stone-500 border border-stone-200'
-          }">${w === 'G' ? 'S' : w === 'L' ? 'I' : '·'}</span>`;
+          }">${w === 'G' ? 'G' : w === 'L' ? 'L' : '·'}</span>`;
           return (isYati ? '<span class="text-stone-400 font-bold mx-0.5">|</span>' : '') + badge;
         }).join('');
 
@@ -1305,9 +1406,10 @@
             <div class="space-y-3">
               <div class="flex items-start justify-between gap-3">
                 <div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <h3 class="font-serif-title text-lg font-bold text-stone-900">${m.name}</h3>
                     <span class="font-deva text-sm text-amber-800 font-medium">${m.sa}</span>
+                    ${m.chandasClass ? `<span class="px-2 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-[10px] font-semibold text-stone-600">${m.chandasClass}</span>` : ''}
                   </div>
                   <p class="text-xs text-stone-500 mt-0.5">${m.syllables} syllables / pāda · ${m.ganaFormula}</p>
                 </div>
@@ -1455,7 +1557,7 @@
                         : 'bg-emerald-50 border-emerald-300 text-emerald-950'
                     }">
                     <span class="font-deva text-base font-medium leading-tight">${s.text}</span>
-                    <span class="text-[10px] font-bold mt-0.5 ${effW === 'G' ? 'text-amber-700' : 'text-emerald-700'}">${effW === 'G' ? 'S (G)' : 'I (L)'}</span>
+                    <span class="text-[10px] font-bold mt-0.5 ${effW === 'G' ? 'text-amber-700' : 'text-emerald-700'}">${effW === 'G' ? 'G' : 'L'}</span>
                   </button>
                 `;
               }).join('')}
@@ -1533,8 +1635,8 @@
             <p class="text-sm text-stone-600">In the word <span class="font-deva text-lg font-semibold text-stone-900 mx-1">${q.word}</span>, is the syllable <span class="font-deva text-xl font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded">${q.highlight}</span> Laghu or Guru?</p>
           </div>
           <div class="grid grid-cols-2 gap-3 pt-2">
-            <button type="button" onclick="answerQuiz('L')" class="quiz-opt p-3.5 rounded-xl border border-stone-300 bg-white hover:bg-emerald-50 hover:border-emerald-400 font-semibold text-sm transition">I · Laghu (1 beat)</button>
-            <button type="button" onclick="answerQuiz('G')" class="quiz-opt p-3.5 rounded-xl border border-stone-300 bg-white hover:bg-amber-50 hover:border-amber-400 font-semibold text-sm transition">S · Guru (2 beats)</button>
+            <button type="button" onclick="answerQuiz('L')" class="quiz-opt p-3.5 rounded-xl border border-stone-300 bg-white hover:bg-emerald-50 hover:border-emerald-400 font-semibold text-sm transition">L · Laghu (1 beat)</button>
+            <button type="button" onclick="answerQuiz('G')" class="quiz-opt p-3.5 rounded-xl border border-stone-300 bg-white hover:bg-amber-50 hover:border-amber-400 font-semibold text-sm transition">G · Guru (2 beats)</button>
           </div>
           <div id="quizFeedback" class="hidden pt-2"></div>
         `;
@@ -1693,14 +1795,14 @@
         </div>
         ${meter.id === 'anustubh' ? `
           <div class="bg-white border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-stone-700 leading-relaxed">
-            <strong class="text-amber-900">What does "Free 1–4" mean?</strong> In <em>Anuṣṭubh</em>, syllables 1–4 (and 8) can be almost any mix of Laghu and Guru—for example, <span class="font-deva font-semibold">वसुदेव</span> (<code>I I S I</code>) and <span class="font-deva font-semibold">शुक्लाम्बर</span> (<code>S S I I</code>) both work. Only the <strong>outlined syllables 5–7</strong> are locked (<span class="font-semibold">5th = I, 6th = S, 7th = S</span> in odd pādas; <span class="font-semibold">I</span> in even pādas).
+            <strong class="text-amber-900">What does "Free 1–4" mean?</strong> In <em>Anuṣṭubh</em>, syllables 1–4 (and 8) can be almost any mix of Laghu and Guru—for example, <span class="font-deva font-semibold">वसुदेव</span> (<code>L L G L</code>) and <span class="font-deva font-semibold">शुक्लाम्बर</span> (<code>G G L L</code>) both work. Only the <strong>outlined syllables 5–7</strong> are locked (<span class="font-semibold">5th = L, 6th = G, 7th = G</span> in odd pādas; <span class="font-semibold">L</span> in even pādas).
           </div>
         ` : ''}
         ${padas.map((p, pIdx) => `
           <div class="bg-white rounded-2xl border border-stone-200/90 p-4 sm:p-5 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Pāda ${pIdx + 1}</span>
-              <span class="text-xs text-stone-500 font-mono">${p.weights.map(w => w === 'G' ? 'S' : 'I').join(' ')}</span>
+              <span class="text-xs text-stone-500 font-mono">${p.weights.join(' ')}</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               ${p.syls.map((s, sIdx) => {
@@ -1713,7 +1815,7 @@
                       : 'bg-emerald-50 border-emerald-300 text-emerald-950'
                   } ${isAnuKey ? 'ring-1 ring-amber-500/70' : ''}">
                     <span class="font-deva text-base font-semibold leading-tight">${s.text}</span>
-                    <span class="text-[11px] font-bold mt-0.5 ${w === 'G' ? 'text-amber-800' : 'text-emerald-800'}">${w === 'G' ? 'S · गा' : 'I · ल'}</span>
+                    <span class="text-[11px] font-bold mt-0.5 ${w === 'G' ? 'text-amber-800' : 'text-emerald-800'}">${w === 'G' ? 'G · गा' : 'L · ल'}</span>
                   </div>
                 `;
               }).join('')}
