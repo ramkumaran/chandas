@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,400&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,500;0,700;1,400&display=swap');
 
     :root {
       --bg-parchment: #FAF6EE;
@@ -30,6 +30,10 @@
 
     .font-deva {
       font-family: 'Noto Sans Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', sans-serif;
+    }
+
+    .font-tamil {
+      font-family: 'Noto Sans Tamil', 'Latha', 'Vijaya', sans-serif;
     }
 
     .syllable-chip {
@@ -76,8 +80,16 @@
         </div>
       </div>
 
-      <!-- Audio Controls -->
-      <div class="flex items-center gap-2">
+      <!-- Tradition Switcher + Audio Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex rounded-xl bg-stone-100 p-1 border border-stone-200" role="tablist" aria-label="Tradition Switcher">
+          <button type="button" id="tradSanskritBtn" onclick="switchTradition('sanskrit')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-800 text-white shadow-sm transition">
+            Sanskrit (छन्दः)
+          </button>
+          <button type="button" id="tradTamilBtn" onclick="switchTradition('tamil')" class="px-3 py-1 rounded-lg text-xs font-semibold text-stone-700 hover:text-stone-900 transition">
+            Tamil (யாப்பு)
+          </button>
+        </div>
         <button id="tanpuraToggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-stone-300 bg-white text-stone-700 hover:bg-stone-50 transition" title="Toggle subtle Tanpura drone">
           <i data-lucide="music" class="w-3.5 h-3.5 text-amber-700"></i>
           <span id="tanpuraLabel">Tanpura: Off</span>
@@ -90,27 +102,43 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
-    <nav class="max-w-5xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-2 overflow-x-auto" aria-label="Learning Modules">
-      <button type="button" data-tab="foundations" aria-selected="true" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
+    <!-- Sanskrit Navigation Tabs -->
+    <nav id="sanskritNav" class="max-w-5xl mx-auto px-4 sm:px-6 pb-2.5 flex flex-wrap items-center gap-1.5" aria-label="Sanskrit Learning Modules">
+      <button type="button" data-tab="foundations" aria-selected="true" class="tab-btn whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
         <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
         <span>1. Laghu–Guru &amp; Gaṇas</span>
       </button>
-      <button type="button" data-tab="library" aria-selected="false" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
+      <button type="button" data-tab="library" aria-selected="false" class="tab-btn whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
         <i data-lucide="library" class="w-3.5 h-3.5"></i>
         <span>2. Meter Library</span>
       </button>
-      <button type="button" data-tab="lab" aria-selected="false" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
+      <button type="button" data-tab="lab" aria-selected="false" class="tab-btn whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
         <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
         <span>3. Scansion &amp; Rhythm Lab</span>
       </button>
-      <button type="button" data-tab="quiz" aria-selected="false" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
+      <button type="button" data-tab="quiz" aria-selected="false" class="tab-btn whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
         <i data-lucide="award" class="w-3.5 h-3.5"></i>
         <span>4. Practice Quiz</span>
       </button>
-      <button type="button" data-tab="drill" aria-selected="false" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
+      <button type="button" data-tab="drill" aria-selected="false" class="tab-btn whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
         <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
         <span>5. Rhythm Drill (Loop)</span>
+      </button>
+    </nav>
+
+    <!-- Tamil Navigation Tabs -->
+    <nav id="tamilNav" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pb-2.5 flex flex-wrap items-center gap-1.5" aria-label="Tamil Learning Modules">
+      <button type="button" data-ttab="basics" aria-selected="true" class="ttab-btn whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium border border-amber-800 bg-amber-800 text-white transition flex items-center gap-1.5">
+        <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+        <span>1. Acai, Cīr &amp; Analyzer</span>
+      </button>
+      <button type="button" data-ttab="meters" aria-selected="false" class="ttab-btn whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
+        <i data-lucide="library" class="w-3.5 h-3.5"></i>
+        <span>2. Meters: Pā &amp; Viruttam</span>
+      </button>
+      <button type="button" data-ttab="genres" aria-selected="false" class="ttab-btn whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
+        <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i>
+        <span>3. Poetry Forms (Kuṟaḷ, Antāti, Patikam...)</span>
       </button>
     </nav>
   </header>
@@ -462,6 +490,113 @@
       <div id="drillStage" class="space-y-3"></div>
     </section>
 
+    <!-- ==================== TAMIL WORKSPACE ==================== -->
+    <div id="tamilWorkspace" class="hidden space-y-6">
+      <!-- TAMIL SUB-TAB 1: BASICS & ANALYZER -->
+      <section id="ttab-basics" class="ttab-panel space-y-6">
+        <div class="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-7 shadow-sm space-y-4">
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div class="space-y-2 max-w-2xl">
+              <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-800">
+                <span>Yāppilakkaṇam</span>
+                <span>·</span>
+                <span class="font-tamil normal-case text-sm">யாப்பிலக்கணம்</span>
+              </div>
+              <h2 class="font-serif-title text-2xl font-bold text-stone-900">Tamil Prosody: Acai, Cīr, Taḷai &amp; Toṭai</h2>
+              <p class="text-sm sm:text-base text-stone-600 leading-relaxed">
+                While Sanskrit <em>Chandas</em> groups syllables by <strong>Laghu / Guru</strong> weight into 3-syllable <em>Gaṇas</em>, Tamil prosody (<strong>Yāppu</strong>) groups letters into <strong>Acai</strong> (<em>Nēr</em> &amp; <em>Nirai</em>), builds rhythmic feet called <strong>Cīr</strong>, links them via <strong>Taḷai</strong> (metrical bonds), and decorates lines with <strong>Mōṉai</strong> (1st-letter alliteration) and <strong>Etukai</strong> (2nd-letter rhyme).
+              </p>
+            </div>
+            <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3.5 text-xs text-amber-950 shrink-0 max-w-xs space-y-1">
+              <div class="font-bold">The 6 Elements of Yāppu (யாப்புறுப்புகள்)</div>
+              <div>1. <strong>Eḻuttu</strong> (எழுத்து) — Letter</div>
+              <div>2. <strong>Acai</strong> (அசை) — Metrical unit (Nēr / Nirai)</div>
+              <div>3. <strong>Cīr</strong> (சீர்) — Foot (1 to 4 Acais)</div>
+              <div>4. <strong>Taḷai</strong> (தளை) — Link between two Cīrs</div>
+              <div>5. <strong>Aṭi</strong> (அடி) — Line (by Cīr count)</div>
+              <div>6. <strong>Toṭai</strong> (தொடை) — Rhyme (Mōṉai, Etukai)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border border-emerald-200/90 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-sm">நேர்</span>
+                <div>
+                  <h3 class="font-semibold text-stone-900">Nēr Acai (நேரசை) — Single-Vowel Unit</h3>
+                  <p class="text-xs text-emerald-700 font-medium">1 short or long vowel (+ optional Oṟṟu consonant)</p>
+                </div>
+              </div>
+              <button type="button" onclick="playPattern(['G'])" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-medium inline-flex items-center gap-1 transition">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Hear
+              </button>
+            </div>
+            <p class="text-sm text-stone-600">
+              Formed by a single <strong>short</strong> vowel (<span class="font-tamil font-semibold">க, கல்</span>) or a single <strong>long</strong> vowel (<span class="font-tamil font-semibold">கா, கால்</span>), with or without a trailing consonant (<span class="font-tamil">ஒற்று / மெய்</span>).
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-amber-200/90 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-900 font-bold flex items-center justify-center text-sm">நிரை</span>
+                <div>
+                  <h3 class="font-semibold text-stone-900">Nirai Acai (நிரையசை) — Twin-Vowel Unit</h3>
+                  <p class="text-xs text-amber-800 font-medium">2 vowels starting with a short vowel (+ optional Oṟṟu)</p>
+                </div>
+              </div>
+              <button type="button" onclick="playPattern(['L','G'])" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 hover:bg-amber-100 text-xs font-medium inline-flex items-center gap-1 transition">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Hear
+              </button>
+            </div>
+            <p class="text-sm text-stone-600">
+              Formed by <strong>short + short</strong> (<span class="font-tamil font-semibold">அர, கடல்</span>) or <strong>short + long</strong> (<span class="font-tamil font-semibold">சுறா, பலா</span>), with or without a trailing consonant. Never starts with a long vowel!
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-6 shadow-sm space-y-4">
+          <div>
+            <h3 class="font-serif-title text-lg font-bold text-stone-900">Live Tamil Acai &amp; Cīr Analyzer (அசை · சீர் பிரிப்பு)</h3>
+            <p class="text-xs sm:text-sm text-stone-600">Type or pick a Tamil verse line to split each word (<em>Cīr</em>) into <strong>Nēr / Nirai</strong> and see its <em>Vāypāṭu</em> formula (<em>Tēmā, Puḷimā, Kūviḷam, Karuviḷam, Kāyccīr</em>).</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="tamilScanInput" type="text" value="தோடுடைய செவியன் விடையேறியோர் தூவெண்மதி சூடி" class="flex-1 rounded-xl border border-stone-300 bg-stone-50/70 px-3.5 py-2 font-tamil text-base text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-700 focus:bg-white" placeholder="Enter Tamil line..." />
+            <button type="button" id="tamilScanBtn" class="px-4 py-2 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-sm font-medium shrink-0 transition">Analyze Cīr</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="tamilSamplePills"></div>
+          <div id="tamilScanOutput" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+      </section>
+
+      <!-- TAMIL SUB-TAB 2: METERS (PA & VIRUTTAM) -->
+      <section id="ttab-meters" class="ttab-panel hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-stone-200/90 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-serif-title text-xl font-bold text-stone-900">Tamil Meters: 4 Classical Pā &amp; Devotional Viruttam</h3>
+            <p class="text-sm text-stone-600">What each Tamil meter requires in terms of <em>Ōsai</em> (cadence), <em>Taḷai</em> (foot-links), <em>Cīr</em> count, and endings.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="tamilFormFilters">
+            <button type="button" data-tfilter="all" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-800 text-white">All (7)</button>
+            <button type="button" data-tfilter="pa" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-700 hover:bg-stone-200">4 Classical Pā</button>
+            <button type="button" data-tfilter="devotional" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-100 text-stone-700 hover:bg-stone-200">Viruttam &amp; Chantam</button>
+          </div>
+        </div>
+        <div id="tamilFormsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- TAMIL SUB-TAB 3: POETIC GENRES (KURAL, ANTATI, PATIKAM, ETC.) -->
+      <section id="ttab-genres" class="ttab-panel hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-6 shadow-sm space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-wider text-amber-800">Pā Vakaikaḷ &amp; Ciṟṟilakkiyam · பாவகை &amp; சிற்றிலக்கியங்கள்</div>
+          <h3 class="font-serif-title text-xl font-bold text-stone-900">Forms of Tamil Classical &amp; Devotional Poetry</h3>
+          <p class="text-sm text-stone-600">Beyond the 4 base meters (<em>Pā</em>), Tamil literature organizes poetry into distinct structural and thematic forms—each specifying which meter (<em>chandas / yāppu</em>), stanza linking, and line count it requires.</p>
+        </div>
+        <div id="tamilGenresGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </section>
+    </div>
   </main>
 
   <!-- Footer -->
@@ -1889,6 +2024,34 @@
       stopPlayback();
       stopDrill();
       renderDrillStage();
+
+      // Tamil Prosody Tab Init
+      const tPills = document.getElementById('tamilSamplePills');
+      tPills.innerHTML = TAMIL_SAMPLES.map(s => `
+        <button type="button" onclick="loadTamilSampleText('${s.text.replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-lg border border-stone-200 bg-stone-50 hover:bg-amber-50 hover:border-amber-300 text-xs text-stone-700 font-medium transition">
+          ${s.label}
+        </button>
+      `).join('');
+      renderTamilScan();
+      renderTamilForms('all');
+      renderTamilGenres();
+
+      document.querySelectorAll('.ttab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTamilTab(btn.getAttribute('data-ttab')));
+      });
+
+      document.getElementById('tamilScanBtn').addEventListener('click', renderTamilScan);
+      document.querySelectorAll('.tfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tfilter-btn').forEach(b => {
+            b.classList.remove('bg-amber-800', 'text-white');
+            b.classList.add('bg-stone-100', 'text-stone-700');
+          });
+          btn.classList.add('bg-amber-800', 'text-white');
+          btn.classList.remove('bg-stone-100', 'text-stone-700');
+          renderTamilForms(btn.getAttribute('data-tfilter'));
+        });
+      });
       drillState.running = true;
       drillState.cyclesDone = 0;
       const maxLoops = Number(document.getElementById('drillRepeatCount').value) || 0;
@@ -1905,6 +2068,453 @@
       document.getElementById('drillMeterSelect').value = meterId;
       switchTab('drill');
       renderDrillStage();
+    }
+
+    // =========================================================================
+    // 7C. TAMIL PROSODY (YAPPILAKKANAM) ENGINE & CLASSICAL FORMS
+    // =========================================================================
+    const TAMIL_SHORT_VOWELS = new Set(['அ','இ','உ','எ','ஒ']);
+    const TAMIL_LONG_VOWELS = new Set(['ஆ','ஈ','ஊ','ஏ','ஐ','ஓ','ஔ']);
+    const TAMIL_SHORT_SIGNS = new Set(['ி','ு','ெ','ொ']);
+    const TAMIL_LONG_SIGNS = new Set(['ா','ீ','ூ','ே','ை','ோ','ௌ']);
+    const TAMIL_PULLI = '்';
+
+    function isTamilBaseConsonant(ch) {
+      if (!ch) return false;
+      const c = ch.charCodeAt(0);
+      return (c >= 0x0B95 && c <= 0x0BB9);
+    }
+
+    function tokenizeTamilWord(word) {
+      const clean = word.replace(/[^\u0B80-\u0BFF]/g, '');
+      const chars = Array.from(clean);
+      const units = []; // { text, type: 'short' | 'long' | 'otru' }
+      let i = 0;
+
+      while (i < chars.length) {
+        const ch = chars[i];
+        if (ch === 'ஃ') {
+          units.push({ text: 'ஃ', type: 'otru' });
+          i++;
+          continue;
+        }
+        if (TAMIL_SHORT_VOWELS.has(ch)) {
+          units.push({ text: ch, type: 'short' });
+          i++;
+          continue;
+        }
+        if (TAMIL_LONG_VOWELS.has(ch)) {
+          units.push({ text: ch, type: 'long' });
+          i++;
+          continue;
+        }
+        if (isTamilBaseConsonant(ch)) {
+          const next = chars[i + 1];
+          if (next === TAMIL_PULLI) {
+            units.push({ text: ch + next, type: 'otru' });
+            i += 2;
+          } else if (TAMIL_SHORT_SIGNS.has(next)) {
+            units.push({ text: ch + next, type: 'short' });
+            i += 2;
+          } else if (TAMIL_LONG_SIGNS.has(next)) {
+            units.push({ text: ch + next, type: 'long' });
+            i += 2;
+          } else {
+            // Inherent 'a'
+            units.push({ text: ch, type: 'short' });
+            i += 1;
+          }
+          continue;
+        }
+        i++;
+      }
+      return units;
+    }
+
+    function analyzeTamilCir(word) {
+      const units = tokenizeTamilWord(word);
+      if (units.length === 0) return null;
+      const acais = [];
+      let i = 0;
+
+      while (i < units.length) {
+        const cur = units[i];
+        if (cur.type === 'otru') {
+          if (acais.length > 0) acais[acais.length - 1].text += cur.text;
+          i++;
+          continue;
+        }
+        if (cur.type === 'long') {
+          let txt = cur.text;
+          i++;
+          while (i < units.length && units[i].type === 'otru') {
+            txt += units[i].text;
+            i++;
+          }
+          acais.push({ type: 'Ner', label: 'நேர்', text: txt });
+        } else {
+          // cur.type === 'short'
+          const nxt = units[i + 1];
+          if (nxt && (nxt.type === 'short' || nxt.type === 'long')) {
+            let txt = cur.text + nxt.text;
+            i += 2;
+            while (i < units.length && units[i].type === 'otru') {
+              txt += units[i].text;
+              i++;
+            }
+            acais.push({ type: 'Nirai', label: 'நிரை', text: txt });
+          } else {
+            let txt = cur.text;
+            i++;
+            while (i < units.length && units[i].type === 'otru') {
+              txt += units[i].text;
+              i++;
+            }
+            acais.push({ type: 'Ner', label: 'நேர்', text: txt });
+          }
+        }
+      }
+
+      const sig = acais.map(a => a.type).join('-');
+      const VAYPADU = {
+        'Ner': 'நாள் (Oracai)',
+        'Nirai': 'மலர் (Oracai)',
+        'Ner-Ner': 'தேமா (Tēmā)',
+        'Nirai-Ner': 'புளிமா (Puḷimā)',
+        'Ner-Nirai': 'கூவிளம் (Kūviḷam)',
+        'Nirai-Nirai': 'கருவிளம் (Karuviḷam)',
+        'Ner-Ner-Ner': 'தேமாங்காய் (Tēmāṅkāy)',
+        'Nirai-Ner-Ner': 'புளிமாங்காய் (Puḷimāṅkāy)',
+        'Ner-Nirai-Ner': 'கூவிளங்காய் (Kūviḷaṅkāy)',
+        'Nirai-Nirai-Ner': 'கருவிளங்காய் (Karuviḷaṅkāy)',
+        'Ner-Ner-Nirai': 'தேமாங்கனி (Tēmāṅkani)',
+        'Nirai-Ner-Nirai': 'புளிமாங்கனி (Puḷimāṅkani)',
+        'Ner-Nirai-Nirai': 'கூவிளங்கனி (Kūviḷaṅkani)',
+        'Nirai-Nirai-Nirai': 'கருவிளங்கனி (Karuviḷaṅkani)'
+      };
+
+      return {
+        word,
+        acais,
+        vaypadu: VAYPADU[sig] || sig
+      };
+    }
+
+    const TAMIL_SAMPLES = [
+      { label: 'Tēvāram · தோடுடைய செவியன்', text: 'தோடுடைய செவியன் விடையேறியோர் தூவெண்மதி சூடி' },
+      { label: 'Tirukkuṟaḷ · அகர முதல', text: 'அகர முதல எழுத்தெல்லாம் ஆதி பகவன் முதற்றே உலகு' },
+      { label: 'Tiruvācakam · நமச்சிவாய', text: 'நமச்சிவாய வாழ்க நாதன் தாள் வாழ்க' },
+      { label: 'Tirumantiram · ஒன்றே குலமும்', text: 'ஒன்றே குலமும் ஒருவனே தேவனும்' }
+    ];
+
+    const TAMIL_FORMS = [
+      {
+        id: 'venpa',
+        category: 'pa',
+        name: 'Veṇpā (வெண்பா)',
+        osai: 'Ceppalōcai (செப்பலோசை · Conversational cadence)',
+        source: 'Tirukkuṟaḷ 1 (Kuṟaḷ Veṇpā)',
+        reqs: [
+          'Strict Veṇṭaḷai: Mā-cīr must be followed by Nirai; Viḷam/Kāy-cīr must be followed by Nēr.',
+          '4 Cīr per line, except the final line which MUST have exactly 3 Cīr.',
+          'Final Cīr must end in Nāḷ (Nēr), Malar (Nirai), Kācu (Nēr-bu), or Piṟappu (Nirai-bu).',
+          'Subtypes: Kuṟaḷ Veṇpā (2 lines), Nēricai / Iṉṉicai Veṇpā (4 lines).'
+        ],
+        verse: 'அகர முதல எழுத்தெல்லாம் ஆதி\nபகவன் முதற்றே உலகு.',
+        translit: 'akara mutala eḻuttellām āti\npakavaṉ mutaṟṟē ulaku.',
+        rhythm: ['L','G','L','G','L','G','G','G','L','G','L','G','L','L']
+      },
+      {
+        id: 'aciriyappa',
+        category: 'pa',
+        name: 'Āciriyappā / Akaval (ஆசிரியப்பா)',
+        osai: 'Akavalōcai (அகவலோசை · Recitative / calling cadence)',
+        source: 'Tiruvācakam — Śivapurāṇam',
+        reqs: [
+          'Uses predominantly 2-Acai feet (Īracai Cīr: Tēmā, Puḷimā, Kūviḷam, Karuviḷam).',
+          'Linked by Āciriyattaḷai (Mā followed by Nēr; Viḷam followed by Nirai).',
+          '4 Cīr per line (in Nēricai Āciriyappā, the penultimate line has 3 Cīr).',
+          'Traditionally closes with the vowel "ē" (ஏ), "ō" (ஓ), or "eṉ" (என்).'
+        ],
+        verse: 'நமச்சிவாய வாஅழ்க நாதன் தாள் வாழ்க\nஇமைப்பொழுதும் என் நெஞ்சில் நீங்காதான் தாள் வாழ்க.',
+        translit: 'namaccivāya vāaḻka nātaṉ tāḷ vāḻka\nimaippoḻutum eṉ neñcil nīṅkātāṉ tāḷ vāḻka.',
+        rhythm: ['L','G','L','G','G','G','G','G','G','G','L','G','L','G','G']
+      },
+      {
+        id: 'kalippa',
+        category: 'pa',
+        name: 'Kalippā (கலிப்பா)',
+        osai: 'Tuḷḷalōcai (துள்ளலோசை · Leaping, dramatic cadence)',
+        source: 'Classical Kalittokai / Tiruvācakam Tradition',
+        reqs: [
+          'Driven by Kalittaḷai: Kāyccīr (3-Acai foot ending in Nēr) followed by Nirai Acai.',
+          'Structured in multi-part movements: Taravu (opening), Tāḻicai (refrains), Taṉiccōl, and Curitakam (closing).',
+          '4 Cīr per line; avoids Āciriyattaḷai to preserve its springy, leaping momentum.'
+        ],
+        verse: 'என்னுடைய அன்பே என்னையும் ஆட்கொண்ட\nபொன்னடியைப் போற்றிப் புகழ்ந்துரைப்பாம்.',
+        translit: 'eṉṉuṭaiya aṉpē eṉṉaiyum āṭkoṇṭa\npoṉṉaṭiyaip pōṟṟip pukaḻnturaippām.',
+        rhythm: ['G','L','L','G','G','G','L','L','G','G','L','G','G','G','L','G']
+      },
+      {
+        id: 'vancippa',
+        category: 'pa',
+        name: 'Vañcippā (வஞ்சிப்பா)',
+        osai: 'Tūṅkalōcai (தூங்கலோசை · Swaying / meditative cadence)',
+        source: 'Classical Sangam & Yāpparuṅkalakkārikai',
+        reqs: [
+          'Uses Vañcittaḷai: Kaniccīr (3-Acai foot ending in Nirai) followed by Nirai or Nēr.',
+          'Built from short lines of 2 Cīr (Kuṟaḷaṭi) or 3 Cīr (Cintaṭi).',
+          'Must conclude with a Taṉiccōl (pivot word) and an Āciriyappā-style Curitakam.'
+        ],
+        verse: 'பூந்தாமரைப் போதலர்ந்த\nதேந்தாமரைத் தாளிணையே\nசேர்ந்தேத்துவார் சிந்தையுள்ளே.',
+        translit: 'pūntāmaraip pōtalarnta\ntēntāmarait tāḷiṇaiyē\ncērntēttuvār cintaiyuḷḷē.',
+        rhythm: ['G','G','L','G','G','L','G','L','G','G','L','G','G','L','G']
+      },
+      {
+        id: 'viruttam',
+        category: 'devotional',
+        name: 'Viruttam (விருத்தம் · Tēvāram & Tirumantiram)',
+        osai: 'Rhythmic Chanted Cadence (பண் / இசை)',
+        source: 'Tēvāram (1.1.1 — Sambandar) & Tirumantiram',
+        reqs: [
+          '4 equal lines (Aṭi) with the exact same Cīr count and rhythmic flow in every line.',
+          'Kaliviruttam = 4 Cīr/line (e.g., Tirumantiram); Āciriya Viruttam = 6, 7, or 8 Cīr/line (Tēvāram, Periya Purāṇam).',
+          'Mandatory Etukai (2nd-letter rhyme across all 4 lines) and Mōṉai (1st-letter alliteration within lines).'
+        ],
+        verse: 'தோடுடைய செவியன் விடையேறியோர் தூவெண்மதி சூடிக்\nகாடுடைய சுடலைப் பொடிபூசி என் உள்ளம் கவர் கள்வன்.',
+        translit: 'tōṭuṭaiya ceviyaṉ viṭaiyēṟiyōr tūveṇmati cūṭik\nkāṭuṭaiya cuṭalaip poṭipūci eṉ uḷḷam kavar kaḷvaṉ.',
+        rhythm: ['G','L','L','L','G','L','G','L','G','G','G','G','L','G','G']
+      },
+      {
+        id: 'kattalai_kalitturai',
+        category: 'devotional',
+        name: 'Kaṭṭaḷaik Kalittuṟai (கட்டளைக் கலித்துறை)',
+        osai: 'Strict Syllabic-Foot Cadence',
+        source: 'Tirukkōvaiyār & Shaivite Prabandham',
+        reqs: [
+          '4 lines of 5 Cīr each: first 4 Cīrs follow Veṇṭaḷai, 5th Cīr is Kāyccīr ending in "ē" (ஏ).',
+          'Strict Eḻuttu (syllable) count: 16 syllables per line if starting with Nēr; 17 if starting with Nirai (excluding Oṟṟu consonants).',
+          'All 4 lines share a single Etukai (2nd-letter rhyme).'
+        ],
+        verse: 'கல்லாத புல்லர்க்கு நல்லோர் உரைத்த கருத்ததனை\nவல்லார் அறிவர் வணங்கித் தொழுவர்.',
+        translit: 'kallāta pullarkku nallōr uraitta karuttataṉai\nvallār aṟivar vaṇaṅkit toḻuvar.',
+        rhythm: ['G','G','L','G','G','L','G','G','L','G','L','G','L','L','G']
+      },
+      {
+        id: 'tiruppugazh_chantam',
+        category: 'devotional',
+        name: 'Tiruppukaḻ Chantam (திருப்புகழ் சந்தம்)',
+        osai: 'Chanda-Tāḷam (சந்தக் குழிப்பு · Spoken-drum rhythm)',
+        source: 'Aruṇagirināthar — Tiruppukaḻ',
+        reqs: [
+          'Every verse follows a strict Chanda-kkuḻippu blueprint (e.g., தனதன தானன தனதன தானன).',
+          'Short (குறில்), long (நெடில்), and nasal/stop (வல்லின/மெல்லின ஒற்று) positions match across all 4 stanzas.',
+          'The poetic meter itself generates the musical Tāḷam (rhythmic cycle) rather than fitting words to a pre-set tune.'
+        ],
+        verse: 'முத்தைத்தரு பத்தித் திருநகை\nஅத்திக்கிறை சத்திச் சரவண.',
+        translit: 'muttaittaru pattit tirunakai\nattikkiṟai cattic caravaṇa.',
+        rhythm: ['G','G','L','L','G','G','L','L','L','G']
+      }
+    ];
+
+    function renderTamilScan() {
+      const inp = document.getElementById('tamilScanInput').value.trim();
+      const out = document.getElementById('tamilScanOutput');
+      if (!inp) {
+        out.innerHTML = '<span class="text-xs text-stone-400">Enter a Tamil line above to split into Acai &amp; Cīr.</span>';
+        return;
+      }
+      const words = inp.split(/\s+/).filter(Boolean);
+      const analyzed = words.map(analyzeTamilCir).filter(Boolean);
+      if (analyzed.length === 0) {
+        out.innerHTML = '<span class="text-xs text-stone-400">No Tamil script detected. Try one of the sample lines above.</span>';
+        return;
+      }
+      out.innerHTML = analyzed.map(c => `
+        <div class="rounded-xl border border-stone-200 bg-stone-50/80 px-3 py-2 flex flex-col items-center gap-1">
+          <div class="font-tamil text-base font-bold text-stone-900">${c.word}</div>
+          <div class="flex flex-wrap items-center gap-1">
+            ${c.acais.map(a => `
+              <span class="px-1.5 py-0.5 rounded text-[11px] font-semibold border ${a.type === 'Ner' ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-900'}">
+                <span class="font-tamil">${a.text}</span> · ${a.label}
+              </span>
+            `).join('')}
+          </div>
+          <div class="text-[10px] font-semibold text-stone-500">${c.vaypadu}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderTamilForms(filter = 'all') {
+      const grid = document.getElementById('tamilFormsGrid');
+      const items = TAMIL_FORMS.filter(f => filter === 'all' || f.category === filter);
+      grid.innerHTML = items.map(f => `
+        <article class="bg-white rounded-2xl border border-stone-200/90 p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h4 class="font-serif-title text-lg font-bold text-stone-900">${f.name}</h4>
+                <p class="text-xs text-amber-800 font-medium mt-0.5">${f.osai}</p>
+              </div>
+              <button type="button" onclick="playTamilForm('${f.id}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold inline-flex items-center gap-1 transition">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                <span>Hear Cadence</span>
+              </button>
+            </div>
+
+            <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200/70 space-y-1.5">
+              <p class="font-tamil text-sm sm:text-base text-stone-900 whitespace-pre-line leading-relaxed">${f.verse}</p>
+              <p class="text-xs text-stone-500 italic whitespace-pre-line">${f.translit}</p>
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Chandas / Yāppu Requirements:</div>
+              <ul class="text-xs text-stone-600 space-y-1 list-disc pl-4">
+                ${f.reqs.map(r => `<li>${r}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+            <span class="text-[11px] text-stone-400">${f.source}</span>
+            <button type="button" onclick="loadTamilSampleText('${f.verse.split('\n')[0].replace(/'/g, "\'")}')" class="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium transition">
+              Analyze Line
+            </button>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function playTamilForm(id) {
+      const f = TAMIL_FORMS.find(x => x.id === id);
+      if (f && f.rhythm) playPattern(f.rhythm);
+    }
+
+    function loadTamilSampleText(line) {
+      switchTamilTab('basics');
+      document.getElementById('tamilScanInput').value = line;
+      renderTamilScan();
+      document.getElementById('tamilScanInput').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    const TAMIL_GENRES = [
+      {
+        name: 'Kuṟaḷ Veṇpā (குறள் வெண்பா)',
+        meter: 'Meter: 2-line Veṇpā (4 + 3 Cīr)',
+        works: 'Tirukkuṟaḷ · Auvaiyār Koṉṟai Vēntan',
+        desc: 'The iconic 2-line Tamil aphoristic couplet. Line 1 must have 4 Cīr and line 2 must have 3 Cīr, bound strictly by Veṇṭaḷai and ending in Nāḷ, Malar, Kācu, or Piṟappu.',
+        example: 'அகர முதல எழுத்தெல்லாம் ஆதி / பகவன் முதற்றே உலகு.'
+      },
+      {
+        name: 'Nēricai & Iṉṉicai Veṇpā (நேரிசை / இன்னிசை வெண்பா)',
+        meter: 'Meter: 4-line Veṇpā (4, 4, 4, 3 Cīr)',
+        works: 'Nālaṭiyār · Nalveṇpā · Mūtūrai',
+        desc: '4-line Veṇpā stanzas used for ethical verses and narrative epics. Nēricai Veṇpā features a Taṉiccōl (isolated pivot word) at the end of line 2 that rhymes in Etukai with line 1.',
+        example: 'நன்றி ஒருவற்குச் செய்தக்கால் அந்நன்றி / என்று தருங்கொல் எனவேண்டா...'
+      },
+      {
+        name: 'Antāti (அந்தாதி · Linked-End Poetry)',
+        meter: 'Meter: Usually Kaṭṭaḷaik Kalittuṟai or Veṇpā (100 verses)',
+        works: 'Abhirāmi Antāti · Kandar Antāti · Aṟputat Tiruvantāti',
+        desc: 'From "anta + āti" (end + beginning): the final syllable, word, or foot of each stanza becomes the opening word of the next stanza, and the 100th stanza loops back to the 1st.',
+        example: 'உதிக்கின்ற செங்கதிர்... → ...அன்னையே (next stanza opens with அன்னையே / related sound).'
+      },
+      {
+        name: 'Patikam (பதிகம் · Sacred Decade)',
+        meter: 'Meter: Āciriya Viruttam or Kaliviruttam (10 + 1 verses)',
+        works: 'Tēvāram (Sambandar, Appar, Sundarar) · Tiruvācakam',
+        desc: 'A 10-verse devotional garland sung in a specific Paṇ (musical rāga), often followed by an 11th Tirukkaṭaikkāppu signature verse naming the poet, temple, and fruit of recitation.',
+        example: 'தோடுடைய செவியன்... (1st Tirumurai Patikam, Paṇ: Naṭṭapāṭai).'
+      },
+      {
+        name: 'Tāṇṭakam (தாண்டகம் · Long-Foot Chant)',
+        meter: 'Meter: 6- or 8-Cīr Āciriya Viruttam (heavy Kāyccīr)',
+        works: 'Appar — Tirukkuṟuntāṇṭakam & Tiruneṭuntāṇṭakam',
+        desc: 'Slow, sweeping temple hymns composed of long lines rich in long vowels and 3-Acai Kāyccīr feet, giving a deep, processional temple resonance.',
+        example: 'நாமார்க்கும் குடியல்லோம் நமனை அஞ்சோம்...'
+      },
+      {
+        name: 'Kōvai (கோவை · 400-Verse Garland)',
+        meter: 'Meter: Strict Kaṭṭaḷaik Kalittuṟai (5 Cīr, 16/17 syllables)',
+        works: 'Māṇikkavācakar — Tirukkōvaiyār',
+        desc: 'A 400-verse narrative sequence tracing classical Akam (inner/devotional love) stages, where every single stanza must obey Kaṭṭaḷaik Kalittuṟai syllable counts and Veṇṭaḷai.',
+        example: 'திருவளர் தாமரை சீர்வளர் காவிகள் ஈசர்...'
+      },
+      {
+        name: 'Ulā (உலா · Royal/Temple Procession)',
+        meter: 'Meter: Kaliveṇpā (continuous Veṇpā couplets)',
+        works: 'Tirukkayilāya Ñāṉa Ulā · Mūvar Ulā',
+        desc: 'Describes a deity or king going in grand temple procession through the streets, written in unbroken Kaliveṇpā couplets linked by Veṇṭaḷai.',
+        example: 'பூமலி நாவல்... (continuous Veṇṭaḷai couplets).'
+      },
+      {
+        name: 'Piḷḷaittamiḻ & Kalampakam (பிள்ளைத்தமிழ் · கலம்பகம்)',
+        meter: 'Meter: Āciriya Viruttam / Mixed Pā & Pāviṉam',
+        works: 'Mīnāṭciyammai Piḷḷaittamiḻ · Nantikkalampakam',
+        desc: 'Piḷḷaittamiḻ celebrates a deity in 10 childhood stages (100 Viruttam verses), while Kalampakam mixes 18 thematic motifs across multiple classical meters in a single work.',
+        example: 'தொடுக்கும் கடவுள் பழம்பாடல் தொடையின் பயனே...'
+      }
+    ];
+
+    function renderTamilGenres() {
+      const grid = document.getElementById('tamilGenresGrid');
+      grid.innerHTML = TAMIL_GENRES.map(g => `
+        <article class="bg-white rounded-2xl border border-stone-200/90 p-5 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-serif-title text-lg font-bold text-stone-900">${g.name}</h4>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-900">${g.meter}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${g.desc}</p>
+          <div class="bg-stone-50 rounded-xl px-3 py-2 border border-stone-200/70 font-tamil text-xs text-stone-800">${g.example}</div>
+          <div class="text-[11px] text-stone-400 font-medium">Notable works: ${g.works}</div>
+        </article>
+      `).join('');
+    }
+
+    function switchTradition(trad) {
+      stopPlayback();
+      stopDrill();
+      const isTamil = trad === 'tamil';
+      document.getElementById('sanskritNav').classList.toggle('hidden', isTamil);
+      document.getElementById('tamilNav').classList.toggle('hidden', !isTamil);
+      document.getElementById('tamilWorkspace').classList.toggle('hidden', !isTamil);
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        if (isTamil) p.classList.add('hidden');
+      });
+      if (!isTamil) {
+        const activeBtn = document.querySelector('.tab-btn[aria-selected="true"]');
+        const tabId = activeBtn ? activeBtn.getAttribute('data-tab') : 'foundations';
+        switchTab(tabId);
+      }
+
+      const sBtn = document.getElementById('tradSanskritBtn');
+      const tBtn = document.getElementById('tradTamilBtn');
+      sBtn.classList.toggle('bg-amber-800', !isTamil);
+      sBtn.classList.toggle('text-white', !isTamil);
+      sBtn.classList.toggle('shadow-sm', !isTamil);
+      sBtn.classList.toggle('text-stone-700', isTamil);
+      tBtn.classList.toggle('bg-amber-800', isTamil);
+      tBtn.classList.toggle('text-white', isTamil);
+      tBtn.classList.toggle('shadow-sm', isTamil);
+      tBtn.classList.toggle('text-stone-700', !isTamil);
+    }
+
+    function switchTamilTab(ttabId) {
+      stopPlayback();
+      document.querySelectorAll('.ttab-btn').forEach(b => {
+        const active = b.getAttribute('data-ttab') === ttabId;
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        b.classList.toggle('bg-amber-800', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-amber-800', active);
+        b.classList.toggle('bg-white', !active);
+        b.classList.toggle('text-stone-700', !active);
+        b.classList.toggle('border-stone-200', !active);
+      });
+      document.querySelectorAll('.ttab-panel').forEach(p => {
+        p.classList.toggle('hidden', p.id !== `ttab-${ttabId}`);
+      });
     }
 
     // =========================================================================
